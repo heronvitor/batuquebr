@@ -1,0 +1,99 @@
+# O maracatu inteiro: intro, A (marcacao), B (imale), virada, final; depois cada instrumento nas teclas, do grave ao agudo
+wait 900
+master 4096
+turn PRESET -2
+wait 50
+expect pedido 5
+wav demo_maracatu.wav
+tap PLAY
+wait 1500
+expect secao 0
+wait 11000
+expect secao 1
+shot maracatu_a.png
+tap ENV
+wait 10000
+expect secao 2
+shot maracatu_b.png
+tap LFO
+wait 2600
+expect secao 3
+wait 5000
+expect secao 2
+tap EDIT
+wait 5500
+expect tocando 0
+wavstop
+expect peak_db_max 0
+# do baiao para o maracatu e de volta, tocando: entra no compasso
+turn PRESET 2
+wait 30
+expect pedido 0
+tap PLAY
+wait 3500
+expect ritmo 0
+turn PRESET -2
+wait 2600
+expect ritmo 5
+shot maracatu_troca.png
+turn PRESET 2
+wait 2700
+expect ritmo 0
+tap PLAY
+wait 600
+# as teclas no modo bateria
+turn PRESET -2
+tap HOME
+wait 1700
+expect modo 1
+shot maracatu_bateria.png
+wav maracatu_teclas.wav
+peakreset
+key 0 down 110
+wait 500
+key 0 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 6 down 110
+wait 500
+key 6 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 9 down 110
+wait 500
+key 9 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 12 down 110
+wait 500
+key 12 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 15 down 110
+wait 500
+key 15 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 18 down 110
+wait 500
+key 18 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 21 down 110
+wait 500
+key 21 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 24 down 110
+wait 500
+key 24 up
+wait 100
+expect peak_db_min -40
+wavstop

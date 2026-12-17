@@ -4,60 +4,84 @@
 #include "fastmath.h"
 #include "dsp/ritmo.h"
 #include "dsp/perc.h"
-#include "dsp/acorde.h"
 #include "dsp/tom.h"
 #include "dsp/seq.h"
 
 /* --------------------------------------------------------------- ajustes --- */
-#define AJ_MAGIA 0x32425142u             /* "BQB2": outro valor carrega os padroes */
+#define AJ_MAGIA 0x37425142u             /* "BQB7": outro valor carrega os padroes */
+#define NINST (NVOZES + NSOLOS)          /* os instrumentos do SELECT: as vozes da percussao e os solos */
+#define VOL_MAX 200
 typedef struct {
     uint32_t magia;
-    uint8_t ritmo, bpm, ginga, humaniza; /* ginga 0..200 %, humaniza 0..100 % */
-    uint8_t vol_perc, com_intro, variacao, vol_ac;
-    uint8_t modo, solo, com_acomp;
+    uint8_t ritmo, bpm;
+    uint8_t vol_perc, com_intro, variacao;
+    uint8_t modo, solo;
     int8_t oitava;                       /* do solo, -1..2 */
+    uint8_t inst, vol[NINST];            /* o escolhido no SELECT; o volume de cada um, 0..200 %, 100 = o afinado */
 } ajustes_t;
-enum { M_ARRANJO, M_SOLO, M_BATERIA, NMODOS };
+enum { M_SOLO, M_BATERIA, NMODOS };
 static ajustes_t aj;
 static uint8_t aj_mudou;                 /* SAVE aceso */
+static uint8_t solo_usado;               /* o ultimo solo tocado ou ajustado: o SELECT volta a ele se so passou por outro */
 
 static void aj_aplica(void)
 {
     seq_aj.ritmo = aj.ritmo;
     seq_aj.bpm = aj.bpm;
-    seq_aj.ginga = aj.ginga;
-    seq_aj.humaniza = aj.humaniza;
     seq_aj.com_intro = aj.com_intro;
-    seq_aj.com_acomp = aj.com_acomp;
+}
+
+/* o SELECT anda so pelos instrumentos do ritmo, e pelos solos */
+static uint32_t inst_lugar(void)         /* onde esta o escolhido nessa lista; nvozes + NSOLOS: nao esta */
+{
+    const ritmo_t *r = &RITMOS[aj.ritmo];
+    uint32_t i;
+    if (aj.inst >= NVOZES)
+        return r->nvozes + (uint32_t)aj.inst - NVOZES;
+    for (i = 0; i < r->nvozes; i++)
+        if (r->vozes[i] == aj.inst)
+            return i;
+    return r->nvozes + (uint32_t)NSOLOS;
+}
+
+static int vol_ruim(void)
+{
+    uint32_t i;
+    for (i = 0; i < NINST; i++)
+        if (aj.vol[i] > VOL_MAX)
+            return 1;
+    return aj.inst >= NINST || (aj.ritmo < NRITMOS && inst_lugar() >= RITMOS[aj.ritmo].nvozes + (uint32_t)NSOLOS);
 }
 
 static void aj_carrega(void)
 {
+    uint32_t i;
     if (plat_store_load(OBJ_AJUSTES, &aj, sizeof aj) != (int)sizeof aj || aj.magia != AJ_MAGIA || aj.ritmo >= NRITMOS
-        || aj.bpm < BPM_MIN || aj.bpm > BPM_MAX || aj.ginga > GINGA_MAX || aj.humaniza > 100u || aj.vol_perc > 100u
+        || aj.bpm < BPM_MIN || aj.bpm > BPM_MAX || aj.vol_perc > 100u
         || aj.com_intro > 1u || (aj.variacao != SEC_A && aj.variacao != SEC_B)
-        || aj.vol_ac > 100u || aj.modo >= NMODOS || aj.solo >= NSOLOS || aj.com_acomp > 1u || aj.oitava < -1 || aj.oitava > 2) {
+        || aj.modo >= NMODOS || aj.solo >= NSOLOS || aj.oitava < -1 || aj.oitava > 2
+        || vol_ruim()) {
         aj.magia = AJ_MAGIA;
         aj.ritmo = 0;
         aj.bpm = RITMOS[0].bpm;
-        aj.ginga = 100;
-        aj.humaniza = 30;
         aj.vol_perc = 80;
         aj.com_intro = 1;
         aj.variacao = SEC_A;
-        aj.vol_ac = 70;
-        aj.modo = M_ARRANJO;
+        aj.modo = M_SOLO;
         aj.solo = SOLO_SANFONA;
-        aj.com_acomp = 1;
         aj.oitava = 0;
+        aj.inst = VOZ_MACETA;
+        for (i = 0; i < NINST; i++)
+            aj.vol[i] = 100;
     }
+    solo_usado = aj.solo;
     aj_aplica();
     seq_pede_secao(aj.variacao);
 }
 
 /* ----------------------------------------------------------------- audio --- */
 /* o que as teclas mandam: o laco principal poe, o audio tira. Byte alto: o que e; depois, ate tres numeros */
-enum { E_PERC, E_SOLO, E_SOLO_SOLTA, E_MAO, E_MAO_SOLTA, E_SOLTA_TUDO };
+enum { E_PERC, E_SOLO, E_SOLO_SOLTA, E_SOLTA_TUDO };
 #define NFILA 64u                        /* cabem as 27 teclas apertadas e soltas de uma vez */
 static volatile uint32_t fila_toque[NFILA], fila_w, fila_r;
 static void manda(uint32_t tipo, uint32_t x, uint32_t y, uint32_t vel)
@@ -77,21 +101,20 @@ static void atende(void)                 /* no render */
         case E_PERC: perc_toca(x, t >> 8 & 255u, f); break;
         case E_SOLO: tom_solo_liga(x, f, t >> 8 & 255u); break;
         case E_SOLO_SOLTA: tom_solo_desliga(x); break;
-        case E_MAO: seq_mao(x, 1); break;
-        case E_MAO_SOLTA: seq_mao(x, 0); break;
-        default: tom_solo_solta(); seq_mao_solta(); break;
+        default: tom_solo_solta(); break;
         }
         fila_r++;
     }
 }
-
-#define DIVISA 65                        /* o arranjador: abaixo do fa 3 (12 teclas) a mao do acorde, dali a melodia */
 
 static void midi_nota(uint32_t nota, uint32_t vel)           /* percussao General MIDI, no canal 10 */
 {
     static const uint8_t MAPA[][3] = {
         {35, VOZ_MACETA, ART_ABAFADO}, {36, VOZ_MACETA, ART_ABERTO}, {37, VOZ_BACALHAU, ART_ABAFADO},
         {38, VOZ_BACALHAU, ART_ABERTO}, {80, VOZ_TRIANGULO, ART_ABAFADO}, {81, VOZ_TRIANGULO, ART_ABERTO},
+        {41, VOZ_ALFAIA, ART_ABERTO}, {43, VOZ_ALFAIA, ART_ABAFADO}, {40, VOZ_CAIXA, ART_ABERTO}, {39, VOZ_CAIXA, ART_ABAFADO},
+        {68, VOZ_GONGUE, ART_ABERTO}, {67, VOZ_GONGUE, ART_ABAFADO}, {70, VOZ_AGBE, ART_ABERTO}, {82, VOZ_AGBE, ART_ABAFADO},
+        {87, VOZ_SURDO, ART_ABERTO}, {86, VOZ_SURDO, ART_ABAFADO}, {54, VOZ_PANDEIRO, ART_ABERTO}, {42, VOZ_PANDEIRO, ART_ABAFADO},
     };
     uint32_t i;
     for (i = 0; i < sizeof MAPA / sizeof MAPA[0]; i++)
@@ -128,19 +151,14 @@ static void midi_entra(void)
         } else if (st == 0x99u) {
             if (d2)
                 midi_nota(d1, d2);
-        } else if ((st & 0xF0u) == 0x90u && d2) {            /* os outros canais: como as teclas do arranjador */
-            if (d1 < DIVISA && aj.modo == M_ARRANJO)
-                seq_mao(d1, 1);
-            else
-                tom_solo_liga(d1, (float)d2 * (1.0f / 127.0f), aj.solo);
+        } else if ((st & 0xF0u) == 0x90u && d2) {            /* os outros canais: a melodia */
+            solo_usado = aj.solo;
+            tom_solo_liga(d1, (float)d2 * (1.0f / 127.0f), aj.solo);
         } else if ((st & 0xF0u) == 0x80u || (st & 0xF0u) == 0x90u) {
-            if (st != 0x89u) {           /* (o modo pode ter mudado com a nota presa: solta dos dois lados) */
-                seq_mao(d1, 0);
+            if (st != 0x89u)
                 tom_solo_desliga(d1);
-            }
         } else if ((st & 0xF0u) == 0xB0u && (d1 == 123u || d1 == 120u)) {
             tom_solo_solta();
-            seq_mao_solta();
         }
     }
 }
@@ -159,7 +177,10 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
     atende();
     for (i = 0; i < n; i++)
         l[i] = r[i] = tl[i] = tr[i] = 0.0f;
-    tom_volume((float)(aj.vol_ac * aj.vol_ac) * 0.0002f);    /* 70 %: 0,98 */
+    for (i = 0; i < NVOZES; i++)
+        perc_volume(i, (float)aj.vol[i] * 0.01f);
+    for (i = 0; i < NSOLOS; i++)
+        tom_volume(i, (float)aj.vol[NVOZES + i] * 0.01f);
     seq_render(l, r, tl, tr, n);
     for (i = 0; i < n; i++) {
         float a, b;
@@ -265,7 +286,7 @@ static struct {
     uint8_t soltar[NKEYS][2];            /* o que cada tecla presa manda ao soltar: evento e nota */
     uint32_t vez;                        /* o ultimo passo desenhado */
     uint8_t tudo;
-    int8_t mexeu;                        /* o knob girado por ultimo (0..3), aceso ate mexeu_ate; -1 */
+    int8_t mexeu;                        /* o knob girado por ultimo (a coluna no rodape, 0..2), aceso ate mexeu_ate; -1 */
     uint32_t mexeu_ate;
 } ui;
 
@@ -299,14 +320,24 @@ static void diz(const char *nome, uint32_t v, const char *un)
     app_say(nome, t);
 }
 
-static const char *const MODO_NOME[NMODOS] = {"ARRANJADOR", "SOLO", "BATERIA"};
+static const char *const MODO_NOME[NMODOS] = {"SOLO", "BATERIA"};
 static const char *const SOLO_NOME[NSOLOS] = {"SANFONA", "PÍFANO"};
+static const char *const INST_NOME[NINST] = {"MACETA", "BACALHAU", "TRIÂNGULO", "ALFAIA", "CAIXA", "GONGUÊ", "AGBÊ",
+                                               "SURDO", "PANDEIRO",
+                                               "SANFONA", "PÍFANO"};
 static const char *const SEC_NOME[NSECOES] = {"INTRO", "A", "B", "VIRADA", "FINAL"};
 static const uint8_t SEC_BOTAO[NSECOES] = {B_FX, B_SEL, B_ENV, B_LFO, B_EDIT};   /* os cinco da fileira de cima */
 
-/* o modo bateria: as 27 teclas em cinco zonas, do grave ao agudo */
+/* o modo bateria: as 27 teclas em zonas, do grave ao agudo, com os instrumentos do ritmo escolhido */
 static void zona(uint32_t k, uint32_t *voz, uint32_t *art)
 {
+    const ritmo_t *r = &RITMOS[aj.ritmo];
+    if (r->vozes[0] != VOZ_MACETA) {     /* 9 teclas para o primeiro, as outras 18 repartidas; metade forte, metade fraca */
+        uint32_t cada = k < 9u ? 9u : 18u / (r->nvozes - 1u), q = k < 9u ? k : (k - 9u) % cada;
+        *voz = r->vozes[k < 9u ? 0u : 1u + (k - 9u) / cada];
+        *art = q < (cada + 1u) / 2u ? ART_ABERTO : ART_ABAFADO;
+        return;
+    }
     *voz = k < 9u ? VOZ_MACETA : k < 15u ? VOZ_BACALHAU : VOZ_TRIANGULO;
     *art = k < 5u || (k >= 9u && k < 15u) || k >= 21u ? ART_ABERTO : ART_ABAFADO;
 }
@@ -324,12 +355,9 @@ static void tecla(uint32_t k, int apertou, uint32_t vel)
         zona(k, &voz, &art);
         manda(E_PERC, voz, art, vel);
         ui.soltar[k][0] = 0;
-    } else if (aj.modo == M_ARRANJO && nota < DIVISA) {
-        manda(E_MAO, nota, 0, vel);
-        ui.soltar[k][0] = E_MAO_SOLTA;
-        ui.soltar[k][1] = (uint8_t)nota;
     } else {
         nota = (uint32_t)((int32_t)nota + 12 * aj.oitava);
+        solo_usado = aj.solo;
         manda(E_SOLO, nota, aj.solo, vel);
         ui.soltar[k][0] = E_SOLO_SOLTA;
         ui.soltar[k][1] = (uint8_t)nota;
@@ -376,11 +404,6 @@ static void botao(uint32_t k)
         manda(E_SOLTA_TUDO, 0, 0, 0);
         aj_mudou = 1;
         app_say("MODO", MODO_NOME[aj.modo]);
-    } else if (k == B_ARP) {
-        aj.com_acomp ^= 1u;
-        aj_mudou = 1;
-        aj_aplica();
-        app_say("ACOMPANHAMENTO", aj.com_acomp ? "LIGADO" : "DESLIGADO");
     } else if (k == B_OCTDN || k == B_OCTUP) {
         int32_t o = clamp(aj.oitava + (k == B_OCTUP ? 1 : -1), -1, 2);
         if (o != aj.oitava)
@@ -408,33 +431,45 @@ static void gira(uint32_t k, int32_t e)
         knob = 0;
         break;
     case EN_K2:
-        aj.ginga = (uint8_t)clamp(aj.ginga + e * PASSO5, 0, GINGA_MAX);
-        diz("GINGA", aj.ginga, "%");
-        knob = 1;
-        break;
+        app_say("SEM FUNÇÃO AINDA", "");
+        return;
     case EN_K3:
         aj.vol_perc = (uint8_t)clamp(aj.vol_perc + e * PASSO5, 0, 100);
         diz("PERCUSSÃO", aj.vol_perc, "%");
+        knob = 1;
+        break;
+    case EN_K4:                          /* o volume do instrumento escolhido no SELECT */
+        aj.vol[aj.inst] = (uint8_t)clamp(aj.vol[aj.inst] + e * PASSO5, 0, VOL_MAX);
+        if (aj.inst >= NVOZES)
+            solo_usado = aj.solo;
+        diz(INST_NOME[aj.inst], aj.vol[aj.inst], "%");
         knob = 2;
         break;
-    case EN_K4:
-        aj.vol_ac = (uint8_t)clamp(aj.vol_ac + e * PASSO5, 0, 100);
-        diz("ACOMPANHAMENTO", aj.vol_ac, "%");
-        knob = 3;
+    case EN_SELECT:
+        {
+            const ritmo_t *r = &RITMOS[aj.ritmo];
+            int32_t n = r->nvozes + (int32_t)NSOLOS;
+            i = (inst_lugar() + (uint32_t)(e % n + n)) % (uint32_t)n;
+            aj.inst = (uint8_t)(i < r->nvozes ? r->vozes[i] : NVOZES + i - r->nvozes);
+        }
+        /* um solo: as teclas passam a toca-lo, para ouvir o que se ajusta */
+        aj.solo = aj.inst >= NVOZES ? (uint8_t)(aj.inst - NVOZES) : solo_usado;
+        app_say("INSTRUMENTO:", INST_NOME[aj.inst]);
         break;
     case EN_PRESET:
-        aj.humaniza = (uint8_t)clamp(aj.humaniza + e * PASSO5, 0, 100);
-        diz("HUMANIZA", aj.humaniza, "%");
-        break;
-    case EN_SELECT:
         i = (aj.ritmo + (uint32_t)(e % (int32_t)NRITMOS + (int32_t)NRITMOS)) % NRITMOS;   /* da a volta */
         aj.ritmo = (uint8_t)i;
+        if (inst_lugar() >= RITMOS[i].nvozes + (uint32_t)NSOLOS)
+            aj.inst = RITMOS[i].vozes[0];                    /* o escolhido nao toca neste ritmo */
         if (!seq_es.tocando)             /* tocando, o andamento fica: quem toca e que manda */
             aj.bpm = RITMOS[i].bpm;
         app_say(RITMOS[i].nome, "");
         break;
     default:                             /* ALGORITHM: o instrumento solo */
         aj.solo = (uint8_t)((aj.solo + (uint32_t)(e % (int32_t)NSOLOS + (int32_t)NSOLOS)) % NSOLOS);
+        solo_usado = aj.solo;
+        if (aj.inst >= NVOZES)
+            aj.inst = (uint8_t)(NVOZES + aj.solo);
         app_say("SOLO:", SOLO_NOME[aj.solo]);
         break;
     }
@@ -519,60 +554,44 @@ static void desenha_secoes(void)
     cv_blit(0, 52);
 }
 
-static void desenha_acorde(void)         /* a harmonia, e o que a mao direita toca */
+static void desenha_solo(void)           /* o instrumento que as teclas tocam, e a oitava */
 {
-    char t[12];
-    uint32_t a = seq_es.acorde;
-    uint16_t cor = aj.com_acomp ? C_HI : C_DIM;
-    int32_t x;
     cv_begin(240, 26, C_BLACK);
-    texto(8, 8, &FONT_XS, "ACORDE", C_GRAY);
-    if (a == SEM_ACORDE) {
-        texto(58, 6, &FONT_B, "-", C_DIM);
-    } else {
-        acorde_nome(a, t);
-        if (text_w(&FONT_M, t) <= 66)
-            cv_text(58, 0, &FONT_M, t, cor);
-        else                             /* F#m7(b5) */
-            cv_text(58, 5, &FONT_B, t, cor);
-    }
-    if (aj.modo != M_BATERIA) {
-        t[0] = 0;
+    if (aj.modo == M_SOLO) {
+        int32_t x = texto(8, 8, &FONT_XS, "SOLO", aj.inst >= NVOZES ? C_WHITE : C_GRAY);
+        x = texto(x + 8, 5, &FONT_B, SOLO_NOME[aj.solo], C_HI);
         if (aj.oitava)
-            junta(t, aj.oitava < 0 ? " -1" : aj.oitava == 1 ? " +1" : " +2", sizeof t);
-        x = 232 - larg(&FONT_B, SOLO_NOME[aj.solo]) - larg(&FONT_XS, t);
-        texto(x - 6 - larg(&FONT_XS, "SOLO"), 8, &FONT_XS, "SOLO", C_GRAY);
-        x = texto(x, 5, &FONT_B, SOLO_NOME[aj.solo], C_HI);
-        texto(x, 8, &FONT_XS, t, C_HI);
+            texto(x + 8, 8, &FONT_XS, aj.oitava < 0 ? "OITAVA -1" : aj.oitava == 1 ? "OITAVA +1" : "OITAVA +2", C_HI);
     }
     cv_blit(0, 76);
 }
 
 static void desenha_grade(void)          /* os toques da secao, uma linha por voz, e onde estamos */
 {
-    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI"};
-    uint32_t sec = seq_es.tocando ? seq_es.secao % NSECOES : aj.variacao, i, v;
+    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI", "ALF", "CAI", "GON", "AGB", "SUR", "PAN"};
+    uint32_t sec = seq_es.tocando ? seq_es.secao % NSECOES : aj.variacao, i, j;
     const ritmo_t *r = &RITMOS[seq_es.tocando ? seq_es.ritmo : aj.ritmo];
     const padrao_t *p = &r->secao[sec];
     uint32_t np = (uint32_t)p->compassos * r->passos;
-    int32_t dx = np > 8u ? 12 : 24, x0 = 40;
+    int32_t dx = np > 8u ? 12 : 24, x0 = 40, alto = r->nvozes > 3u ? 21 : 27, cheia = alto - 9;
     cv_begin(240, 84, C_BLACK);
     if (seq_es.tocando)
         cv_rect(x0 + (int32_t)seq_es.passo * dx, 0, dx - 1, 84, C_LINE);
-    for (v = 0; v < NVOZES; v++) {
-        int32_t y = (int32_t)(NVOZES - 1u - v) * 27 + 4;     /* o triangulo em cima, a maceta embaixo */
-        texto(6, y + 5, &FONT_XS, NOME[v], C_GRAY);
+    for (j = 0; j < r->nvozes; j++) {
+        uint32_t v = r->vozes[j];
+        int32_t y = (int32_t)(r->nvozes - 1u - j) * alto + (alto > 21 ? 4 : 0), b = y + alto - 5;    /* o grave embaixo */
+        texto(6, b - (alto > 21 ? 17 : 15), &FONT_XS, NOME[v], aj.inst == v ? C_WHITE : C_GRAY);   /* branco: o do SELECT */
         for (i = 0; i < np; i++)
-            cv_rect(x0 + (int32_t)i * dx + dx / 2 - 1, y + 20, 2, 2, i % 4u ? C_DIM : C_GRAY);
+            cv_rect(x0 + (int32_t)i * dx + dx / 2 - 1, b - 2, 2, 2, i % 4u ? C_DIM : C_GRAY);
         for (i = 0; i < p->n; i++) {     /* a altura e a forca; cheio = aberto, so o contorno = abafado */
             const toque_t *t = &p->toques[i];
-            int32_t h = 4 + t->forca * 18 / 127, x = x0 + t->passo * dx + 1, w = dx - 3;
+            int32_t h = 4 + t->forca * (cheia - 4 + (alto > 21 ? 4 : 2)) / 127, x = x0 + t->passo * dx + 1, w = dx - 3;
             int soa = seq_es.tocando && t->passo == seq_es.passo;
             if (t->voz != v)
                 continue;
-            cv_rect(x, y + 22 - h, w, h, soa ? C_WHITE : t->art == ART_ABERTO ? C_HI : C_AMB);
+            cv_rect(x, b - h, w, h, soa ? C_WHITE : t->art == ART_ABERTO ? C_HI : C_AMB);
             if (t->art == ART_ABAFADO && h > 4)
-                cv_rect(x + 2, y + 24 - h, w - 4, h - 4, C_BLACK);
+                cv_rect(x + 2, b + 2 - h, w - 4, h - 4, C_BLACK);
         }
     }
     cv_rect(x0 + 8 * dx - 1, 0, np > 8u ? 1 : 0, 84, C_DIM);
@@ -581,29 +600,40 @@ static void desenha_grade(void)          /* os toques da secao, uma linha por vo
 
 static void desenha_rodape(void)
 {
-    static const char *const NOME[4] = {"K1 TEMPO", "K2 GINGA", "K3 PERC", "K4 ACOMP"};
-    uint32_t v[4], i;
+    const char *nome[3] = {"K1 TEMPO", "K3 PERC", INST_NOME[aj.inst]};
+    uint32_t v[3], i;
     v[0] = aj.bpm;
-    v[1] = aj.ginga;
-    v[2] = aj.vol_perc;
-    v[3] = aj.vol_ac;
+    v[1] = aj.vol_perc;
+    v[2] = aj.vol[aj.inst];
     cv_begin(240, 48, C_BLACK);
     cv_rect(0, 0, 240, 1, C_LINE);
-    for (i = 0; i < 4u; i++) {
+    for (i = 0; i < 3u; i++) {
         char t[8];
         int lit = ui.mexeu == (int)i;
         t[0] = 0;
         numero(t, v[i], sizeof t);
         if (i)
             junta(t, "%", sizeof t);
-        texto(6 + (int32_t)i * 59, 3, &FONT_XS, NOME[i], lit ? C_HI : C_GRAY);
-        texto(6 + (int32_t)i * 59, 15, &FONT_B, t, lit ? C_WHITE : C_HI);
+        int32_t x = 6 + (int32_t)i * 75;
+        if (i == 2u)
+            x = texto(x, 3, &FONT_XS, "K4 ", lit ? C_HI : C_GRAY);
+        texto(x, 3, &FONT_XS, nome[i], lit ? C_HI : C_GRAY);
+        texto(6 + (int32_t)i * 75, 15, &FONT_B, t, lit ? C_WHITE : C_HI);
     }
     if (ui.msg_ate)
         texto(6, 33, &FONT_XS, ui.msg, C_WHITE);
-    else
-        texto(6, 33, &FONT_XS, aj.modo == M_ARRANJO ? "TECLAS: 12 DE ACORDE, 15 DE MELODIA" :
-              aj.modo == M_SOLO ? "TECLAS: MELODIA" : "TECLAS: MACETA  BACALHAU  TRIÂNGULO", C_DIM);
+    else {
+        const ritmo_t *r = &RITMOS[aj.ritmo];
+        char t[48] = "TECLAS: ";
+        if (aj.modo == M_SOLO)
+            junta(t, "MELODIA", sizeof t);
+        for (i = 0; aj.modo == M_BATERIA && i < r->nvozes; i++) {
+            if (i)
+                junta(t, r->nvozes > 3u ? " " : "  ", sizeof t);
+            junta(t, INST_NOME[r->vozes[i]], sizeof t);
+        }
+        texto(6, 33, &FONT_XS, t, C_DIM);
+    }
     cv_blit(0, 192);
 }
 
@@ -636,7 +666,6 @@ static void fala_tudo(void)              /* um leitor de tela que acabou de cheg
 
 void app_frame(void)
 {
-    static uint32_t acorde = ~0u;
     static uint32_t estado;              /* tudo o que o topo e as secoes mostram: redesenha quando muda */
     uint32_t agora = plat_ms(), e, vez;
     entrada();
@@ -658,17 +687,10 @@ void app_frame(void)
     }
     if (ui.tudo || e != estado || vez != ui.vez)
         desenha_grade();
-    if (ui.tudo || acorde != seq_es.acorde) {
-        acorde = seq_es.acorde;
-        desenha_acorde();
-        if (ann_on() && acorde != SEM_ACORDE && !ui.tudo) {
-            char t[10];
-            acorde_nome(acorde, t);
-            ann_say(t, 0, ANN_NOW);
-        }
-    }
-    if (ui.tudo)
+    if (ui.tudo) {
+        desenha_solo();
         desenha_rodape();
+    }
     ui.tudo = 0;
     ui.vez = vez;
     estado = e;
@@ -685,15 +707,12 @@ int app_expect(const char *what, int *got)
     else if (!strcmp(what, "fila")) *got = (int)seq_es.fila;
     else if (!strcmp(what, "passo")) *got = (int)seq_es.passo;
     else if (!strcmp(what, "bpm")) *got = (int)(seq_es.bpm10 + 5) / 10;
-    else if (!strcmp(what, "ginga")) *got = aj.ginga;
-    else if (!strcmp(what, "humaniza")) *got = aj.humaniza;
     else if (!strcmp(what, "perc")) *got = aj.vol_perc;
-    else if (!strcmp(what, "acorde")) *got = (int)seq_es.acorde;
+    else if (!strcmp(what, "inst")) *got = aj.inst;
+    else if (!strcmp(what, "vol")) *got = aj.vol[aj.inst];
     else if (!strcmp(what, "modo")) *got = aj.modo;
     else if (!strcmp(what, "solo")) *got = aj.solo;
     else if (!strcmp(what, "oitava")) *got = aj.oitava;
-    else if (!strcmp(what, "acomp")) *got = aj.vol_ac;
-    else if (!strcmp(what, "com_acomp")) *got = aj.com_acomp;
     else if (!strcmp(what, "vozes")) *got = (int)tom_soando();
     else if (!strcmp(what, "intro")) *got = aj.com_intro;
     else if (!strcmp(what, "variacao")) *got = aj.variacao;

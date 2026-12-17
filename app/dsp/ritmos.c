@@ -4,7 +4,12 @@
  * As celulas vem das fontes citadas em cada ritmo, quando ha; as forcas, os desvios (microtempo), as viradas, as
  * introducoes e os finais sao nossos, um ponto de partida para ajustar de ouvido.
  *   Brisolla, T. (ECA-USP, 2022): teses.usp.br/teses/disponiveis/27/27158/tde-20122023-154236
- *   Musica Popular em Revista v. 7 e020009 (Unicamp, 2020) */
+ *   Musica Popular em Revista v. 7 e020009 (Unicamp, 2020)
+ *   Galvao, C. L. Per Musi 42 e224215 (UFMG, 2022), que transcreve o Batuque Book Maracatu (Santos e Resende, 2005)
+ *   Anais da ANPPOM 2025, artigo 84, que transcreve Barbosa (2023): a Nacao Estrela Brilhante do Recife
+ *   Anais do III SIMPOM (2014), p. 1180: a Nacao Porto Rico
+ *   Melo, N. R. (UFPB, 2019): repositorio.ufpb.br/jspui/handle/123456789/19646, que reproduz Benck Filho (2008)
+ *   Osmianski, A. That Drum Blog (2020): thatdrumblog.blogspot.com/2020/05/frevo.html */
 #include "ritmo.h"
 
 #define Ma(p, f, d) {p, VOZ_MACETA, ART_ABERTO, f, d}
@@ -13,6 +18,18 @@
 #define Bx(p, f, d) {p, VOZ_BACALHAU, ART_ABAFADO, f, d}
 #define Ta(p, f, d) {p, VOZ_TRIANGULO, ART_ABERTO, f, d}
 #define Tx(p, f, d) {p, VOZ_TRIANGULO, ART_ABAFADO, f, d}
+#define La(p, f, d) {p, VOZ_ALFAIA, ART_ABERTO, f, d}
+#define Lx(p, f, d) {p, VOZ_ALFAIA, ART_ABAFADO, f, d}
+#define Ca(p, f, d) {p, VOZ_CAIXA, ART_ABERTO, f, d}
+#define Cx(p, f, d) {p, VOZ_CAIXA, ART_ABAFADO, f, d}
+#define Gg(p, f, d) {p, VOZ_GONGUE, ART_ABERTO, f, d}        /* grave */
+#define Ga(p, f, d) {p, VOZ_GONGUE, ART_ABAFADO, f, d}       /* agudo */
+#define Aa(p, f, d) {p, VOZ_AGBE, ART_ABERTO, f, d}
+#define Ax(p, f, d) {p, VOZ_AGBE, ART_ABAFADO, f, d}
+#define Sa(p, f, d) {p, VOZ_SURDO, ART_ABERTO, f, d}
+#define Sx(p, f, d) {p, VOZ_SURDO, ART_ABAFADO, f, d}
+#define Pa(p, f, d) {p, VOZ_PANDEIRO, ART_ABERTO, f, d}      /* couro e platinelas */
+#define Px(p, f, d) {p, VOZ_PANDEIRO, ART_ABAFADO, f, d}     /* so as platinelas */
 #define PADRAO(t, c) {t, sizeof(t) / sizeof(t[0]), c}
 
 /* ---------------------------------------------------------------- baiao, 2/4
@@ -189,53 +206,111 @@ static const toque_t COCO_FINAL[] = {
     Ma(8, 127, 0), Ba(8, 118, 0),
 };
 
+/* ------------------------------------------------- maracatu de baque virado, 4/4
+ * Uma secao e um compasso de 16 semicolcheias. Andamento, gongue e marcacao: Per Musi, fig. 1, 2 e 4. Caixa, agbe e
+ * baque imale: ANPPOM, fig. 13, 14 e 16. Viracao: SIMPOM, ex. 4. Intro, final e forcas sao nossos, e os microtempos
+ * estao retos: A CONFERIR DE OUVIDO.
+ * passo:         0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * gongue:        G . A . G . A . G A . A G . A .     G grave, A agudo
+ * caixa:         > . . > > . r . > > . > > . r .     > acento, r rufo, . fraco
+ * agbe:          x . x x x . x x x . x x x . x x
+ * marcacao (A):  > . . . . . . . x > . . x > . .     > mao forte, x a outra
+ * imale (B):     > . . . > . > . x > . . x > . .
+ * viracao:       > . . x x > . x x > . x x > . x */
+#define GONGUE Gg(0, 104, 0), Ga(2, 92, 0), Gg(4, 98, 0), Ga(6, 92, 0), Gg(8, 100, 0), Ga(9, 98, 0), Ga(11, 94, 0), \
+               Gg(12, 98, 0), Ga(14, 92, 0)
+#define RUFO(p, f) Ca(p, f, 0), Cx(p, (f) - 34, 50)
+#define CAIXA_1 Ca(0, 100, 0), Cx(1, 44, 0), Cx(2, 48, 0), Ca(3, 96, 0), Ca(4, 102, 0), Cx(5, 44, 0), RUFO(6, 98), Cx(7, 46, 0)
+#define CAIXA_2 Ca(8, 94, 0), Ca(9, 104, 0), Cx(10, 46, 0), Ca(11, 96, 0)
+#define CAIXA_3 Ca(12, 102, 0), Cx(13, 44, 0), RUFO(14, 98), Cx(15, 46, 0)
+#define AGBE_T(p) Aa(p, 104, 0), Ax((p) + 2, 72, 0), Ax((p) + 3, 82, 0)
+#define AGBE AGBE_T(0), AGBE_T(4), AGBE_T(8), AGBE_T(12)
+
+static const toque_t MARACATU_INTRO[] = {
+    GONGUE, AGBE,
+    Cx(8, 56, 0), Cx(9, 62, 0), Cx(10, 68, 0), Cx(11, 76, 0), Ca(12, 92, 0), Ca(13, 96, 0), RUFO(14, 102), Ca(15, 106, 0),
+    Lx(12, 84, 0), La(13, 112, 0),
+};
+static const toque_t MARACATU_A[] = {
+    GONGUE, AGBE, CAIXA_1, CAIXA_2, CAIXA_3,
+    La(0, 124, 0), Lx(8, 84, 0), La(9, 118, 0), Lx(12, 84, 0), La(13, 120, 0),
+};
+static const toque_t MARACATU_B[] = {
+    GONGUE, AGBE, CAIXA_1, CAIXA_2, CAIXA_3,
+    La(0, 124, 0), La(4, 110, 0), La(6, 116, 0), Lx(8, 84, 0), La(9, 120, 0), Lx(12, 84, 0), La(13, 122, 0),
+};
+static const toque_t MARACATU_VIRADA[] = {
+    GONGUE, AGBE, CAIXA_1, CAIXA_2, CAIXA_3,
+    La(0, 124, 0), Lx(3, 88, 0), Lx(4, 84, 0), La(5, 120, 0), Lx(7, 88, 0), Lx(8, 84, 0), La(9, 122, 0), Lx(11, 90, 0),
+    Lx(12, 86, 0), La(13, 124, 0), Lx(15, 94, 0),
+};
+static const toque_t MARACATU_FINAL[] = {
+    Gg(0, 104, 0), Ga(2, 92, 0), Gg(4, 98, 0), Ga(6, 92, 0), Gg(8, 100, 0), Ga(9, 98, 0), Ga(11, 94, 0), Gg(12, 116, 0),
+    AGBE_T(0), AGBE_T(4), AGBE_T(8), Aa(12, 116, 0), CAIXA_1, CAIXA_2, Ca(12, 118, 0),
+    La(0, 122, 0), La(4, 110, 0), La(6, 116, 0), Lx(8, 90, 0), La(9, 120, 0), Lx(11, 98, 0), La(12, 127, 0),
+};
+
+/* -------------------------------------------------------- frevo de rua, 2/4
+ * A: o padrao tradicional, Melo fig. 24 (de Benck Filho, p. 52). B: a caixa de dois compassos de Osmianski, "Traditional
+ * orchestration"; o surdo nos dois tempos tambem e dele, como variante. Andamento: Melo, p. 98, 140 a 160 BPM.
+ * Virada: as colcheias juntas de caixa e surdo, crescendo, de "Chapeu de Couro" (Melo, fig. 8). Intro: a anacruse de
+ * tres colcheias do tarol em "Curisco" (Melo, fig. 9). O final, as forcas e onde o pandeiro bate no couro sao nossos:
+ * A CONFERIR DE OUVIDO.
+ * passo:      0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * pandeiro:   P . x x P . x x P . x x P . x x     o galope; P couro, x platinelas
+ * caixa A:    . . . . R r r r . . . . R r r r     R acento e rufo ate o fim do tempo, . fraco
+ * caixa B:    > . . > . . > . . > . . R r r r     de tres em tres, e o rufo fecha a frase
+ * surdo:      - . . . S . . . - . . . S . . .     so o segundo tempo; em B, o primeiro abafado (-) */
+#define PAN_TEMPO(p) Pa((p), 92, 0), Px((p) + 2, 66, 0), Px((p) + 3, 78, 0)
+#define PAN_COMPASSO(p) PAN_TEMPO(p), PAN_TEMPO((p) + 4)
+/* o rufo fechado: quatro toques por semicolcheia, a 150 BPM um a cada 25 ms, e a esteira nao chega a calar */
+#define RUFO_R(p, f) Cx(p, f, -25), Cx(p, f, 0), Cx(p, f, 25), Cx(p, f, 50)
+#define RUFO_TEMPO(p, f) Ca(p, f, 0), Cx(p, 78, 25), Cx(p, 76, 50), RUFO_R((p) + 1, 76), RUFO_R((p) + 2, 72), RUFO_R((p) + 3, 66)
+#define CAIXA_FREVO(p) Cx((p), 74, 0), Cx((p) + 1, 62, 0), Cx((p) + 2, 68, 0), Cx((p) + 3, 72, 0), RUFO_TEMPO((p) + 4, 120)
+
+static const toque_t FREVO_INTRO[] = {
+    PAN_COMPASSO(0), PAN_TEMPO(8), PAN_TEMPO(12),
+    CAIXA_FREVO(0), Sa(4, 108, 0),
+    Ca(8, 100, 0), Ca(10, 112, 0), Ca(12, 116, 0), Ca(14, 122, 0),
+    Sa(10, 100, 0), Sa(12, 106, 0), Sa(14, 114, 0),
+};
+static const toque_t FREVO_A[] = {
+    PAN_COMPASSO(0), PAN_COMPASSO(8),
+    CAIXA_FREVO(0), CAIXA_FREVO(8),
+    Sa(4, 118, 0), Sa(12, 120, 0),
+};
+static const toque_t FREVO_B[] = {
+    PAN_COMPASSO(0), PAN_COMPASSO(8),
+    Ca(0, 114, 0), Cx(1, 62, 0), Cx(2, 66, 0), Ca(3, 112, 0), Cx(4, 66, 0), Cx(5, 62, 0), Ca(6, 114, 0), Cx(7, 62, 0),
+    Cx(8, 66, 0), Ca(9, 114, 0), Cx(10, 62, 0), Cx(11, 68, 0), RUFO_TEMPO(12, 122),
+    Sx(0, 80, 0), Sa(4, 120, 0), Sx(8, 80, 0), Sa(12, 122, 0),
+};
+static const toque_t FREVO_VIRADA[] = {
+    PAN_COMPASSO(0),
+    Ca(0, 98, 0), Cx(1, 60, 0), Ca(2, 106, 0), Cx(3, 66, 0), Ca(4, 114, 0), Cx(5, 72, 0), Ca(6, 122, 0), RUFO_R(7, 78),
+    Sa(0, 96, 0), Sa(2, 104, 0), Sa(4, 112, 0), Sa(6, 120, 0),
+};
+static const toque_t FREVO_FINAL[] = {
+    PAN_COMPASSO(0), Pa(8, 112, 0),
+    Ca(0, 112, 0), Cx(1, 62, 0), Cx(2, 66, 0), Ca(3, 112, 0), Cx(4, 66, 0), Cx(5, 64, 0), Ca(6, 118, 0), RUFO_R(7, 76),
+    Ca(8, 127, 0),
+    Sa(4, 116, 0), Sa(6, 112, 0), Sa(8, 127, 0),
+};
+
+#define FORRO 3, {VOZ_MACETA, VOZ_BACALHAU, VOZ_TRIANGULO}
+#define SECOES4(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 1), [SEC_A] = PADRAO(R##_A, 1), [SEC_B] = PADRAO(R##_B, 1), \
+                    [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 1)}
 #define SECOES(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 2), [SEC_A] = PADRAO(R##_A, 2), [SEC_B] = PADRAO(R##_B, 2), \
                    [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 2)}
 
-/* ------------------------------------------------------- a sanfona que acompanha
- * F e Q: o baixo na fundamental e na quinta; C: o acorde. Todos nossos, A CONFERIR DE OUVIDO: baixo junto da maceta,
- * acorde no contratempo junto do bacalhau; no baiao B, o resfolego (semicolcheias seguidas, com acento). */
-#define F(p, dura, f, d) {p, PAPEL_FUND, dura, f, d}
-#define Q(p, dura, f, d) {p, PAPEL_QUINTA, dura, f, d}
-#define C(p, dura, f, d) {p, PAPEL_ACORDE, dura, f, d}
-
-#define AC_BAIAO(p) F((p), 10, 104, 0), C((p) + 2, 3, 78, -3), Q((p) + 3, 10, 112, -4), C((p) + 4, 3, 84, 0), \
-                    C((p) + 6, 5, 100, -3)
-#define AC_FOLE(p) F((p), 10, 104, 0), C((p), 3, 84, 0), C((p) + 1, 2, 52, 4), C((p) + 2, 3, 70, -3), \
-                   Q((p) + 3, 10, 112, -4), C((p) + 3, 2, 62, -6), C((p) + 4, 3, 104, 0), C((p) + 5, 2, 54, 4), \
-                   C((p) + 6, 3, 96, -3), C((p) + 7, 2, 60, -6)
-#define AC_XOTE(p) F((p), 10, 104, 0), C((p) + 2, 5, 96, 0), Q((p) + 4, 7, 112, 0), C((p) + 6, 5, 104, 0)
-#define AC_XOTE2(p) AC_XOTE(p), C((p) + 3, 2, 60, S), C((p) + 7, 2, 66, S)
-#define AC_MARCHA(p) F((p), 7, 108, 0), C((p) + 2, 5, 94, 0), Q((p) + 4, 7, 112, 0), C((p) + 6, 5, 102, 0)
-#define AC_MARCHA2(p) AC_MARCHA(p), C((p) + 3, 2, 62, 0), C((p) + 7, 2, 68, 0)
-#define AC_XAXADO(p) F((p), 8, 104, 0), C((p) + 1, 3, 78, 0), F((p) + 3, 8, 100, 0), C((p) + 4, 4, 92, 0), \
-                     Q((p) + 6, 7, 120, 0)
-#define AC_XAXADO2(p) F((p), 8, 104, 0), C((p) + 2, 3, 92, 0), F((p) + 3, 8, 100, 0), C((p) + 5, 3, 100, 0), \
-                      Q((p) + 6, 7, 120, 0), C((p) + 7, 2, 60, 0)
-#define AC_COCO(p) F((p), 8, 106, 0), C((p) + 2, 3, 72, 0), Q((p) + 3, 8, 110, -3), C((p) + 4, 4, 96, 0), \
-                   F((p) + 6, 6, 114, -2), C((p) + 7, 3, 80, 2)
-#define AC_COCO2(p) AC_COCO(p), C((p) + 1, 2, 56, 3), C((p) + 5, 2, 66, 3)
-#define AC_VIRA F(0, 10, 106, 0), C(0, 8, 92, 0), Q(3, 10, 112, -3), C(3, 8, 100, -3), F(6, 7, 116, -2), C(6, 7, 110, -2)
-#define AC_FIM F(8, 22, 124, 0), C(8, 22, 116, 0)
-
-#define ACOMP(R, A, B) \
-    static const toque_ac_t R##_AC_A[] = {A(0), A(8)}, R##_AC_B[] = {B(0), B(8)}, R##_AC_FINAL[] = {A(0), AC_FIM};
-static const toque_ac_t AC_VIRADA[] = {AC_VIRA};
-ACOMP(BAIAO, AC_BAIAO, AC_FOLE)
-ACOMP(XOTE, AC_XOTE, AC_XOTE2)
-ACOMP(ARRASTA, AC_MARCHA, AC_MARCHA2)
-ACOMP(XAXADO, AC_XAXADO, AC_XAXADO2)
-ACOMP(COCO, AC_COCO, AC_COCO2)
-#define PAC(t) {t, sizeof(t) / sizeof(t[0])}
-#define ACOMPS(R) {[SEC_A] = PAC(R##_AC_A), [SEC_B] = PAC(R##_AC_B), [SEC_VIRADA] = PAC(AC_VIRADA), \
-                   [SEC_FINAL] = PAC(R##_AC_FINAL)}
-
 /* a ordem e o numero de cada ritmo sao salvos nos ajustes: os novos entram no fim */
 const ritmo_t RITMOS[] = {
-    {"BAIÃO", 100, 8, SECOES(BAIAO), ACOMPS(BAIAO)},
-    {"XOTE", 76, 8, SECOES(XOTE), ACOMPS(XOTE)},
-    {"ARRASTA-PÉ", 140, 8, SECOES(ARRASTA), ACOMPS(ARRASTA)},
-    {"XAXADO", 104, 8, SECOES(XAXADO), ACOMPS(XAXADO)},
-    {"COCO", 110, 8, SECOES(COCO), ACOMPS(COCO)},
+    {"BAIÃO", 100, 8, FORRO, SECOES(BAIAO)},
+    {"XOTE", 76, 8, FORRO, SECOES(XOTE)},
+    {"ARRASTA-PÉ", 140, 8, FORRO, SECOES(ARRASTA)},
+    {"XAXADO", 104, 8, FORRO, SECOES(XAXADO)},
+    {"COCO", 110, 8, FORRO, SECOES(COCO)},
+    {"MARACATU", 98, 16, 4, {VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE}, SECOES4(MARACATU)},
+    {"FREVO", 150, 8, 3, {VOZ_SURDO, VOZ_CAIXA, VOZ_PANDEIRO}, SECOES(FREVO)},
 };
 const uint32_t NRITMOS = sizeof(RITMOS) / sizeof(RITMOS[0]);

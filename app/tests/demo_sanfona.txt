@@ -1,0 +1,264 @@
+# A sanfona para ouvir: nota longa, melodia, tercas, acorde, e por cima do baiao
+wait 900
+master 4096
+wait 50
+wav demo_sanfona.wav
+key 14 down 95
+wait 2175
+key 14 up
+wait 25
+wait 300
+key 14 down 95
+wait 275
+key 14 up
+wait 25
+key 18 down 95
+wait 125
+key 18 up
+wait 25
+key 21 down 95
+wait 425
+key 21 up
+wait 25
+key 24 down 95
+wait 275
+key 24 up
+wait 25
+key 23 down 95
+wait 275
+key 23 up
+wait 25
+key 21 down 95
+wait 275
+key 21 up
+wait 25
+key 18 down 95
+wait 275
+key 18 up
+wait 25
+key 19 down 95
+wait 125
+key 19 up
+wait 25
+key 21 down 95
+wait 125
+key 21 up
+wait 25
+key 19 down 95
+wait 275
+key 19 up
+wait 25
+key 18 down 95
+wait 275
+key 18 up
+wait 25
+key 16 down 95
+wait 275
+key 16 up
+wait 25
+key 14 down 95
+wait 875
+key 14 up
+wait 25
+wait 300
+key 18 down 95
+key 21 down 95
+wait 275
+key 18 up
+key 21 up
+wait 25
+key 19 down 95
+key 23 down 95
+wait 275
+key 19 up
+key 23 up
+wait 25
+key 21 down 95
+key 24 down 95
+wait 575
+key 21 up
+key 24 up
+wait 25
+key 19 down 95
+key 23 down 95
+wait 275
+key 19 up
+key 23 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 275
+key 18 up
+key 21 up
+wait 25
+key 16 down 95
+key 19 down 95
+wait 275
+key 16 up
+key 19 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 875
+key 14 up
+key 18 up
+wait 25
+wait 300
+key 2 down 95
+key 6 down 95
+key 9 down 95
+key 14 down 95
+wait 2175
+key 2 up
+key 6 up
+key 9 up
+key 14 up
+wait 25
+wait 500
+tap PLAY
+wait 2400
+key 14 down 95
+key 18 down 95
+wait 275
+key 14 up
+key 18 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 125
+key 18 up
+key 21 up
+wait 25
+key 21 down 95
+key 24 down 95
+wait 425
+key 21 up
+key 24 up
+wait 25
+key 21 down 95
+key 24 down 95
+wait 275
+key 21 up
+key 24 up
+wait 25
+key 19 down 95
+key 23 down 95
+wait 275
+key 19 up
+key 23 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 275
+key 18 up
+key 21 up
+wait 25
+key 16 down 95
+key 19 down 95
+wait 275
+key 16 up
+key 19 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 275
+key 14 up
+key 18 up
+wait 25
+key 12 down 95
+key 16 down 95
+wait 125
+key 12 up
+key 16 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 425
+key 14 up
+key 18 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 575
+key 18 up
+key 21 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 275
+key 14 up
+key 18 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 125
+key 18 up
+key 21 up
+wait 25
+key 21 down 95
+key 24 down 95
+wait 425
+key 21 up
+key 24 up
+wait 25
+key 21 down 95
+key 24 down 95
+wait 275
+key 21 up
+key 24 up
+wait 25
+key 19 down 95
+key 23 down 95
+wait 275
+key 19 up
+key 23 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 275
+key 18 up
+key 21 up
+wait 25
+key 16 down 95
+key 19 down 95
+wait 275
+key 16 up
+key 19 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 275
+key 14 up
+key 18 up
+wait 25
+key 12 down 95
+key 16 down 95
+wait 125
+key 12 up
+key 16 up
+wait 25
+key 14 down 95
+key 18 down 95
+wait 425
+key 14 up
+key 18 up
+wait 25
+key 18 down 95
+key 21 down 95
+wait 575
+key 18 up
+key 21 up
+wait 25
+key 14 down 95
+key 18 down 95
+key 21 down 95
+wait 1175
+key 14 up
+key 18 up
+key 21 up
+wait 25
+tap PLAY
+wait 700
+expect vozes 0
+wavstop
+expect peak_db_max 0

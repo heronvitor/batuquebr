@@ -1,7 +1,7 @@
 # Um WAV por ritmo: intro, A, B, virada, B, final
 wait 900
 master 4096
-turn SELECT 1
+turn PRESET 1
 wait 50
 wav demo_xote.wav
 tap PLAY
@@ -17,7 +17,7 @@ wavstop
 expect peak_db_max 0
 tap SEL
 wait 50
-turn SELECT 1
+turn PRESET 1
 wait 50
 wav demo_arrasta_pe.wav
 tap PLAY
@@ -33,7 +33,7 @@ wavstop
 expect peak_db_max 0
 tap SEL
 wait 50
-turn SELECT 1
+turn PRESET 1
 wait 50
 wav demo_xaxado.wav
 tap PLAY
@@ -49,7 +49,7 @@ wavstop
 expect peak_db_max 0
 tap SEL
 wait 50
-turn SELECT 1
+turn PRESET 1
 wait 50
 wav demo_coco.wav
 tap PLAY

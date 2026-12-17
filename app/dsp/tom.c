@@ -1,26 +1,29 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * BatuqueBR: sanfona e pifano, por FM de dois operadores (modulacao de fase). Sem libm, so float.
+ * BatuqueBR: sanfona e pifano. Sem libm, so float.
  *
- * Uma palheta e um par modulador (com realimentacao) e portadora na mesma altura: da a serie harmonica cheia e
- * aspera da palheta livre. Cada nota da sanfona tem duas, um pouco desafinadas entre si (a batida da musette). O
- * pifano e uma senoide com pouco segundo harmonico, sopro de ruido na altura da nota, e vibrato que entra depois. */
+ * A sanfona le ondas montadas na partida, harmonico por harmonico: a forca de cada um e a da palheta (pela ordem do
+ * harmonico) mais a da caixa (pela frequencia). Os numeros vem de medidas de uma sanfona de teclado arranjador; nenhum
+ * audio gravado entra aqui. Cada onda ja traz a nota e a sua oitava abaixo, e cada tecla toca tres copias quase
+ * iguais: os harmonicos batem tanto mais depressa quanto mais agudos, e e isso que da o tremulo. O pifano e uma
+ * senoide com pouco segundo harmonico, sopro de ruido na altura da nota, e vibrato que entra depois. */
+#include "plat.h"                        /* PLAT_POOL */
 #include "fastmath.h"
 #include "perc.h"                        /* TAXA */
 #include "tom.h"
 
-#define NACORDE 4u
-#define NSOLO 6u
-enum { V_BAIXO, V_ACORDE, V_SOLO = V_ACORDE + NACORDE, NV = V_SOLO + NSOLO };
+#define NV 6u                            /* a sanfona tem seis vozes */
 
+#define NPALH 3u
 typedef struct {
-    float fase[2], inc[2], mod[2];       /* as duas palhetas (pifano: so a primeira) */
-    float env, alvo, sobe, desce, brilho, forca;
+    float fase[NPALH], inc[NPALH];       /* as palhetas (pifano: so a primeira) */
+    const float *onda;
+    float env, alvo, sobe, desce, forca, acento, lp;
     uint8_t nota, porta, instrumento;
     uint32_t idade;
 } voz_t;
 static voz_t vz[NV];
 static uint32_t idade;
-static float vol_ac, vol_ac_alvo;
+static float vol[NSOLOS] = {1.0f, 1.0f}, vol_alvo[NSOLOS] = {1.0f, 1.0f};
 
 static struct {                          /* o pifano e um so: a ultima nota manda, e soltar volta a anterior */
     uint8_t presa[8];
@@ -43,75 +46,100 @@ static float por_amostra(uint32_t nota)  /* a fase por amostra, em voltas */
 }
 static float tempo(float seg) { return 1.0f - fm_expf(-1.0f / (seg * TAXA)); }
 
-static void afina(voz_t *v, uint32_t nota, float desafina, float segunda)
+/* ---------------------------------------------------------------- sanfona --- */
+#define NONDA 1024u
+#define ZONA_BASE 36u                    /* uma onda a cada ZONA_PASSO semitons, a partir do do 1 */
+#define ZONA_PASSO 4u
+#define NZONA 18u
+#define NHARM 64u
+static float onda[NZONA][NONDA + 1u] PLAT_POOL;
+
+/* em dB, pela ordem do harmonico. O primeiro e a oitava abaixo: os pares sao a nota */
+static const int8_t PALHETA[NHARM] = {
+    -11, 0, -4, -2, 4, 4, -16, 2, -14, 9, -4, 8, -2, 1, -2, 3,
+    3, 3, -7, 9, -15, 4, -12, -7, -15, 2, -16, -2, -12, -5, -20, -3,
+    -14, -4, -17, -1, -25, -13, -14, 0, -14, -9, -18, -3, -8, -2, -4, -7,
+    -13, -12, -8, -5, -4, -11, -12, -17, -10, -14, -3, -12, -19, -27, -6, -13};
+/* em dB, por frequencia: a caixa */
+static const uint16_t CAIXA_HZ[] = {
+    90, 180, 300, 420, 600, 850, 1200, 1500, 1800, 2150, 2550,
+    3000, 3600, 4300, 5200, 6000, 6700, 7400, 8500, 10000, 12000, 15000};
+static const int8_t CAIXA[] = {
+    14, 8, 1, 0, -8, -13, -17, -19, -20, -24, -22,
+    -27, -29, -30, -30, -25, -19, -19, -19, -27, -29, -29};
+#define NCAIXA (sizeof CAIXA / sizeof CAIXA[0])
+
+#define DESAFINA 2.1f                    /* centesimos de semitom entre as tres copias: mais, o tremulo corre mais */
+static const float P_CENT[NPALH] = {0.0f, 1.0f * DESAFINA, -0.9f * DESAFINA};
+static const float P_NIVEL[NPALH] = {0.40f, 0.33f, 0.27f};
+
+static float forca_db(uint32_t h, float hz)
 {
-    float f = por_amostra(nota);
+    float p = h <= NHARM ? (float)PALHETA[h - 1u] : h & 1u ? -16.0f : -8.0f, u;
+    uint32_t i = 0;
+    while (i + 2u < NCAIXA && hz > (float)CAIXA_HZ[i + 1u])
+        i++;
+    u = fm_clampf((hz - (float)CAIXA_HZ[i]) / (float)(CAIXA_HZ[i + 1u] - CAIXA_HZ[i]), 0.0f, 1.0f);
+    return p + (float)CAIXA[i] + u * (float)(CAIXA[i + 1u] - CAIXA[i]);
+}
+
+static void monta_ondas(void)
+{
+    uint32_t z, h, i;
+    for (z = 0; z < NZONA; z++) {
+        float *o = onda[z], soma = 0.0f, hz = 220.0f * fm_exp2f(((float)(ZONA_BASE + z * ZONA_PASSO) + 1.5f - 69.0f) / 12.0f);
+        for (i = 0; i <= NONDA; i++)
+            o[i] = 0.0f;
+        for (h = 1; h <= 200u && (float)h * hz < 15000.0f; h++) {             /* ate a nota mais alta da zona, sem dobrar */
+            float a = fm_db2lin(forca_db(h, (float)h * hz)), w = (float)h / (float)NONDA;
+            float c = fm_cosf(FM_TWO_PI * w), d = fm_sinf(FM_TWO_PI * w), x, y, t = (float)(h * h % 64u) / 64.0f;
+            x = a * fm_cosf(FM_TWO_PI * t);                  /* fases espalhadas: a onda nao tem um pico so */
+            y = a * fm_sinf(FM_TWO_PI * t);
+            soma += a * a;
+            for (i = 0; i < NONDA; i++) {
+                float q = x * c - y * d;
+                o[i] += y;
+                y = x * d + y * c;
+                x = q;
+            }
+        }
+        soma = fm_sqrtf(2.0f / soma);                        /* todas com a mesma energia: valor eficaz 1 */
+        for (i = 0; i < NONDA; i++)
+            o[i] *= soma;
+        o[NONDA] = o[0];
+    }
+}
+
+static void afina(voz_t *v, uint32_t nota)
+{
+    float f = 0.5f * por_amostra(nota);  /* a onda comeca na oitava abaixo */
+    uint32_t i, z = nota > ZONA_BASE ? (nota - ZONA_BASE) / ZONA_PASSO : 0u;
     v->nota = (uint8_t)nota;
-    v->inc[0] = f * (1.0f - desafina);
-    v->inc[1] = f * segunda * (1.0f + desafina);
-    /* quanto mais aguda, menos harmonicos: nada passa da metade da taxa */
-    v->brilho = fm_clampf(1.75f - ((float)nota - 48.0f) * 0.026f, 0.30f, 1.75f) * (0.65f + 0.35f * v->forca)
-                * (1.0f / FM_TWO_PI);
+    v->onda = onda[z < NZONA ? z : NZONA - 1u];
+    for (i = 0; i < NPALH; i++)
+        v->inc[i] = f * (1.0f + P_CENT[i] * 0.00057779f);
 }
 
 static void ataca(voz_t *v, float forca, float nivel, float sobe, float desce)
 {
+    uint32_t i;
     if (v->env < 1e-4f)
-        v->fase[0] = v->fase[1] = v->mod[0] = v->mod[1] = 0.0f;
+        for (i = 0; i < NPALH; i++)      /* quase juntas: cada nota bate de um jeito */
+            v->fase[i] = 0.5f + 0.06f * ruido();
     v->forca = forca;
     v->alvo = nivel * (0.35f + 0.65f * forca);
     v->sobe = tempo(sobe);
     v->desce = tempo(desce);
+    v->acento = 0.5f;
     v->porta = 1;
     v->idade = ++idade;
-}
-
-void tom_baixo(uint32_t nota, float forca)
-{
-    ataca(&vz[V_BAIXO], forca, 0.30f, 0.006f, 0.030f);
-    afina(&vz[V_BAIXO], nota, 0.0012f, 2.0f);                /* a segunda palheta uma oitava acima */
-}
-void tom_baixo_solta(void) { vz[V_BAIXO].porta = 0; }
-
-void tom_acorde(const uint8_t *nota, uint32_t n, float forca)
-{
-    uint32_t i;
-    for (i = 0; i < NACORDE; i++)
-        if (i < n) {
-            ataca(&vz[V_ACORDE + i], forca, 0.105f, 0.007f, 0.022f);
-            afina(&vz[V_ACORDE + i], nota[i], 0.0018f, 1.0f);
-        } else {
-            vz[V_ACORDE + i].porta = 0;
-        }
-}
-void tom_acorde_muda(const uint8_t *nota, uint32_t n)
-{
-    uint32_t i;
-    float f = vz[V_ACORDE].forca;
-    for (i = 0; i < NACORDE; i++) {
-        voz_t *v = &vz[V_ACORDE + i];
-        if (i >= n) {
-            v->porta = 0;
-        } else if (v->porta) {
-            afina(v, nota[i], 0.0018f, 1.0f);
-        } else {
-            ataca(v, f, 0.105f, 0.007f, 0.022f);
-            afina(v, nota[i], 0.0018f, 1.0f);
-        }
-    }
-}
-void tom_acorde_solta(void)
-{
-    uint32_t i;
-    for (i = 0; i < NACORDE; i++)
-        vz[V_ACORDE + i].porta = 0;
 }
 
 static voz_t *livre(void)                /* uma voz de solo: calada, senao a solta mais antiga, senao a mais antiga */
 {
     voz_t *m = 0;
     uint32_t i;
-    for (i = V_SOLO; i < NV; i++) {
+    for (i = 0; i < NV; i++) {
         voz_t *v = &vz[i];
         if (!v->porta && v->env < 1e-4f)
             return v;
@@ -124,8 +152,8 @@ static voz_t *livre(void)                /* uma voz de solo: calada, senao a sol
 static voz_t *voz_pifano(void)
 {
     uint32_t i;
-    for (i = V_SOLO; i < NV; i++)
-        if (vz[i].instrumento == SOLO_PIFANO && vz[i].env >= 1e-4f)
+    for (i = 0; i < NV; i++)
+        if (vz[i].instrumento == SOLO_PIFANO && (vz[i].porta || vz[i].env >= 1e-4f))
             return &vz[i];
     return 0;
 }
@@ -155,14 +183,14 @@ void tom_solo_liga(uint32_t nota, float forca, uint32_t instrumento)
         return;
     }
     v = 0;
-    for (i = V_SOLO; i < NV && !v; i++)  /* a mesma nota de novo: a mesma voz */
+    for (i = 0; i < NV && !v; i++)  /* a mesma nota de novo: a mesma voz */
         if (vz[i].nota == nota && vz[i].instrumento == SOLO_SANFONA && vz[i].env >= 1e-4f)
             v = &vz[i];
     if (!v)
         v = livre();
     v->instrumento = SOLO_SANFONA;
-    ataca(v, forca, 0.25f, 0.012f, 0.045f);
-    afina(v, nota, 0.0024f, 1.0f);
+    ataca(v, forca, 0.13f, 0.004f, 0.018f);
+    afina(v, nota);
 }
 
 void tom_solo_desliga(uint32_t nota)
@@ -175,7 +203,7 @@ void tom_solo_desliga(uint32_t nota)
             pif.n--;
             break;
         }
-    for (i = V_SOLO; i < NV; i++) {
+    for (i = 0; i < NV; i++) {
         voz_t *v = &vz[i];
         if (!v->porta || v->nota != nota)
             continue;
@@ -190,11 +218,11 @@ void tom_solo_solta(void)
 {
     uint32_t i;
     pif.n = 0;
-    for (i = V_SOLO; i < NV; i++)
+    for (i = 0; i < NV; i++)
         vz[i].porta = 0;
 }
 
-void tom_volume(float a) { vol_ac_alvo = a; }
+void tom_volume(uint32_t instrumento, float g) { if (instrumento < NSOLOS) vol_alvo[instrumento] = g; }
 
 void tom_silencia(void)
 {
@@ -207,7 +235,14 @@ void tom_silencia(void)
     pif.n = 0;
     pif.lo = pif.bp = pif.chiado = 0.0f;
 }
-void tom_inicia(void) { tom_silencia(); }
+void tom_inicia(void)
+{
+    uint32_t i;
+    monta_ondas();
+    for (i = 0; i < NV; i++)
+        vz[i].onda = onda[0];
+    tom_silencia();
+}
 
 uint32_t tom_soando(void)
 {
@@ -217,45 +252,52 @@ uint32_t tom_soando(void)
     return n;
 }
 
-/* o seno das palhetas, fase em voltas (> -8): duas parabolas, erro ate 0,1 %. Num timbre de FM nao se ouve, e custa
- * menos da metade do de fastmath.h */
-static inline float seno(float p)
-{
-    float x = p - (float)((int32_t)(p + 8.5f) - 8), y;       /* -0,5 .. 0,5 */
-    y = x * (8.0f - 16.0f * fm_fabsf(x));
-    return y * (0.775f + 0.225f * fm_fabsf(y));
-}
-
 static void palhetas(voz_t *v, float *l, float *r, uint32_t n, float g, float dg)
 {
-    const float alvo = v->porta ? v->alvo : 0.0f, k = v->porta ? v->sobe : v->desce, b = v->brilho;
-    float e = v->env, p0 = v->fase[0], p1 = v->fase[1], m0 = v->mod[0], m1 = v->mod[1];
+    const float alvo = v->porta ? v->alvo : 0.0f, *const o = v->onda;
+    /* solta: cai depressa, e um resto fica mais um pouco (a caixa) */
+    const float k = v->porta ? v->sobe : v->env > 0.3f * v->alvo ? v->desce : 0.27f * v->desce;
+    const float i0 = v->inc[0], i1 = v->inc[1], i2 = v->inc[2], claro = fm_clampf(0.30f + 0.85f * v->forca, 0.0f, 1.0f);
+    float e = v->env, p0 = v->fase[0], p1 = v->fase[1], p2 = v->fase[2], ac = v->acento, lp = v->lp;
     uint32_t i;
     for (i = 0; i < n; i++) {
-        float a, c;
+        float q, a;
+        uint32_t j;
         e += (alvo - e) * k;
-        p0 += v->inc[0];
+        ac *= 0.9991f;                   /* ~25 ms: a palheta abre com um estalo do fole */
+        p0 += i0;
         if (p0 >= 1.0f)
             p0 -= 1.0f;
-        p1 += v->inc[1];
+        p1 += i1;
         if (p1 >= 1.0f)
             p1 -= 1.0f;
-        m0 = seno(p0 + 0.11f * m0);
-        m1 = seno(p1 + 0.11f * m1);
-        a = seno(p0 + b * m0) * e * g;
-        c = seno(p1 + b * m1) * e * g;
+        p2 += i2;
+        if (p2 >= 1.0f)
+            p2 -= 1.0f;
+        q = p0 * (float)NONDA;
+        j = (uint32_t)q;
+        a = P_NIVEL[0] * (o[j] + (q - (float)j) * (o[j + 1u] - o[j]));
+        q = p1 * (float)NONDA;
+        j = (uint32_t)q;
+        a += P_NIVEL[1] * (o[j] + (q - (float)j) * (o[j + 1u] - o[j]));
+        q = p2 * (float)NONDA;
+        j = (uint32_t)q;
+        a += P_NIVEL[2] * (o[j] + (q - (float)j) * (o[j + 1u] - o[j]));
+        lp += (a - lp) * claro;          /* tocada mais fraca, mais abafada */
+        a = lp * e * (1.0f + ac) * g;
         g += dg;
-        l[i] += 0.62f * a + 0.38f * c;                       /* uma palheta de cada lado, sem exagero */
-        r[i] += 0.38f * a + 0.62f * c;
+        l[i] += a;
+        r[i] += a;
     }
     v->env = e;
     v->fase[0] = p0;
     v->fase[1] = p1;
-    v->mod[0] = m0;
-    v->mod[1] = m1;
+    v->fase[2] = p2;
+    v->acento = ac;
+    v->lp = lp;
 }
 
-static void pifano(voz_t *v, float *l, float *r, uint32_t n)
+static void pifano(voz_t *v, float *l, float *r, uint32_t n, float g, float dg)
 {
     const float alvo = v->porta ? v->alvo : 0.0f, k = v->porta ? v->sobe : v->desce;
     float prof, meta, q;
@@ -278,7 +320,8 @@ static void pifano(voz_t *v, float *l, float *r, uint32_t n)
         pif.bp += q * (w - pif.lo - 0.25f * pif.bp);
         s = fm_sin_turns(v->fase[0] + 0.035f * fm_sin_turns(2.0f * v->fase[0]));
         s += (0.06f + 0.16f * pif.chiado) * pif.bp;
-        s *= v->env;
+        s *= v->env * g;
+        g += dg;
         l[i] += s;
         r[i] += s;
     }
@@ -289,23 +332,24 @@ static void pifano(voz_t *v, float *l, float *r, uint32_t n)
 
 void tom_render(float *l, float *r, uint32_t n)
 {
-    float g = vol_ac, passo;
+    float g[NSOLOS], dg[NSOLOS];
     uint32_t i;
     if (!n)
         return;
-    vol_ac += (vol_ac_alvo - vol_ac) * fm_minf(1.0f, (float)n * 0.004f);
-    passo = (vol_ac - g) / (float)n;     /* uma rampa: girar o volume nao estala */
+    for (i = 0; i < NSOLOS; i++) {       /* uma rampa: girar o volume nao estala */
+        g[i] = vol[i];
+        vol[i] += (vol_alvo[i] - vol[i]) * fm_minf(1.0f, (float)n * 0.004f);
+        dg[i] = (vol[i] - g[i]) / (float)n;
+    }
     for (i = 0; i < NV; i++) {
         voz_t *v = &vz[i];
         if (!v->porta && v->env < 1e-4f) {
             v->env = 0.0f;
             continue;
         }
-        if (i >= V_SOLO && v->instrumento == SOLO_PIFANO)
-            pifano(v, l, r, n);
-        else if (i >= V_SOLO)
-            palhetas(v, l, r, n, 1.0f, 0.0f);
+        if (v->instrumento == SOLO_PIFANO)
+            pifano(v, l, r, n, g[SOLO_PIFANO], dg[SOLO_PIFANO]);
         else
-            palhetas(v, l, r, n, g, passo);
+            palhetas(v, l, r, n, g[SOLO_SANFONA], dg[SOLO_SANFONA]);
     }
 }

@@ -1,0 +1,88 @@
+# O frevo inteiro: intro, A (tradicional), B (sincopado), virada, final; depois cada instrumento nas teclas
+wait 900
+master 4096
+turn PRESET -1
+wait 50
+expect pedido 6
+expect bpm 150
+wav demo_frevo.wav
+tap PLAY
+wait 800
+expect secao 0
+wait 10000
+expect secao 1
+shot frevo_a.png
+tap ENV
+wait 9600
+expect secao 2
+shot frevo_b.png
+tap LFO
+wait 700
+expect secao 3
+wait 4000
+expect secao 2
+tap EDIT
+wait 4000
+expect tocando 0
+wavstop
+expect peak_db_max 0
+# do frevo para o maracatu (outro tamanho de compasso) e de volta, tocando
+tap FX
+tap PLAY
+wait 1000
+expect ritmo 6
+turn PRESET -1
+wait 1700
+expect ritmo 5
+turn PRESET 1
+wait 2000
+expect ritmo 6
+tap PLAY
+wait 600
+# o SELECT anda pelos instrumentos dele
+turn SELECT 1
+wait 30
+shot frevo_select.png
+# as teclas no modo bateria
+tap HOME
+wait 1700
+expect modo 1
+shot frevo_bateria.png
+wav frevo_teclas.wav
+peakreset
+key 0 down 110
+wait 500
+key 0 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 6 down 110
+wait 500
+key 6 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 9 down 110
+wait 500
+key 9 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 15 down 110
+wait 500
+key 15 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 18 down 110
+wait 500
+key 18 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 24 down 110
+wait 500
+key 24 up
+wait 100
+expect peak_db_min -40
+wavstop

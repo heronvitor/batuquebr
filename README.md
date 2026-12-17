@@ -1,8 +1,9 @@
 # BatuqueBR
 
 Firmware de ritmos brasileiros para o M-VAVE FM-1. Nesta etapa: **baião, xote, arrasta-pé, xaxado e
-coco**, com zabumba (maceta e bacalhau) e triângulo, sanfona que acompanha os acordes tocados, solos de sanfona e pífano,
-ginga ajustável, introdução, variações A e B, virada e final. Tudo por síntese.
+coco**, com zabumba (maceta e bacalhau) e triângulo, **maracatu de baque virado**, com alfaia, caixa, gonguê e agbê, e
+**frevo de rua**, com surdo, caixa e pandeiro. Solos de sanfona e pífano,
+introdução, variações A e B, virada e final. Tudo por síntese.
 
 **Estado:** testado no simulador e no emulador `fm1-emu`. Ainda não foi testado em um FM-1 de verdade.
 
@@ -14,17 +15,10 @@ ginga ajustável, introdução, variações A e B, virada e final. Tudo por sín
 
 No emulador o volume é o botão MASTER.
 
-## Os três modos (HOME)
+## Os dois modos (HOME)
 
-- **Arranjador:** as 12 teclas da esquerda (F3 a E4) formam o acorde, e a sanfona acompanha no estilo do ritmo. As 15
-  da direita (F4 a G5) tocam a melodia.
-- **Solo:** as 27 teclas tocam a melodia; o último acorde continua acompanhando.
+- **Solo:** as 27 teclas tocam a melodia, na sanfona ou no pífano.
 - **Bateria:** as 27 teclas tocam a percussão.
-
-**Os acordes** são os realmente tocados, em qualquer inversão, com três notas ou mais: maior, menor, 7, m7, 7M, dim,
-dim7, m7(b5), sus4, 7sus4, (#5) e 7(9). Os com sétima valem também sem a quinta. O acorde fica valendo depois de
-soltar as teclas. Com o ritmo parado, ele soa enquanto as teclas estiverem presas. C6 e Am7 têm as mesmas notas: aparece
-Am7.
 
 ## Controles
 
@@ -35,26 +29,25 @@ Am7.
 | SEL · ENV | Variação A · variação B, no próximo compasso |
 | LFO | VIRADA: um compasso, e volta à variação |
 | EDIT | FINAL: encerra a música |
-| SELECT | Escolhe o ritmo. Parado, carrega também o andamento dele; tocando, o ritmo entra no próximo compasso e o andamento fica |
-| KNOB 1 | Andamento, 60 a 200 BPM |
-| KNOB 2 | Ginga: 0% é tudo na grade, 100% é o microtempo escrito no ritmo, 200% é o dobro |
-| KNOB 3 | Volume da percussão |
-| KNOB 4 | Volume do acompanhamento |
+| PRESETS | Escolhe o ritmo. Parado, carrega também o andamento dele; tocando, o ritmo entra no próximo compasso e o andamento fica |
+| KNOB 1 | Andamento, 30 a 200 BPM |
+| KNOB 3 | Volume da percussão inteira |
+| SELECT | Escolhe o instrumento que o KNOB 4 ajusta: os do ritmo (maceta, bacalhau e triângulo; no maracatu, alfaia, caixa, gonguê e agbê; no frevo, surdo, caixa e pandeiro), sanfona ou pífano. Nos dois últimos, as teclas passam a tocá-lo |
+| KNOB 4 | Volume do instrumento escolhido, 0 a 200% (100% é o volume de fábrica) |
 | ALGORITHM | Instrumento solo: sanfona ou pífano |
 | OCT− · OCT+ | Oitava do solo, de −1 a +2 |
-| HOME | Modo: arranjador, solo, bateria |
-| ARP | Liga e desliga a sanfona que acompanha |
-| PRESETS | Humanização: pequenas variações de tempo e força |
+| HOME | Modo: solo ou bateria |
 | SAVE | Salva os ajustes; fica aceso quando há algo por salvar |
-| Teclas no modo bateria | Da esquerda para a direita: maceta aberta (5), maceta abafada (4), bacalhau (6), triângulo abafado (6), triângulo aberto (6) |
+| Teclas no modo bateria | Da esquerda para a direita: maceta aberta (5), maceta abafada (4), bacalhau (6), triângulo abafado (6), triângulo aberto (6). No maracatu: alfaia forte (5) e fraca (4), caixa forte (3) e fraca (3), gonguê grave (3) e agudo (3), agbê forte (3) e fraco (3). No frevo, 5 fortes e 4 fracas de cada: surdo, caixa, pandeiro (forte: couro e platinelas; fraca: só platinelas) |
 
-GLO, SEQ e REC ainda não fazem nada.
+KNOB 2, ARP, GLO, SEQ e REC ainda não fazem nada.
 
 Na grade da tela, barra cheia é toque aberto, contorno é abafado, e a altura é a força.
 
 **MIDI (USB e TRS).** Start, Stop e Clock comandam o ritmo; Continue recomeça do início; sem clock por meio segundo,
-para. No canal 10, as notas 35/36 (maceta), 37/38 (bacalhau) e 80/81 (triângulo) tocam a percussão. Os outros canais
-funcionam como as teclas: no arranjador, acorde abaixo de F4 e melodia dali para cima. Ainda não há
+para. No canal 10, as notas 35/36 (maceta), 37/38 (bacalhau), 80/81 (triângulo), 41/43 (alfaia), 40/39 (caixa),
+68/67 (gonguê), 70/82 (agbê), 87/86 (surdo) e 54/42 (pandeiro) tocam a percussão. Os outros canais
+tocam a melodia. Ainda não há
 saída de clock nem Bluetooth.
 
 ## De onde vem cada ritmo
@@ -66,13 +59,19 @@ saída de clock nem Bluetooth.
 | Xaxado | 104 | Partitura [1, 2]: 3+3+2, dois toques presos e um solto, reto. A variação B vem de [3] |
 | Arrasta-pé | 140 | **A conferir.** Só se achou a descrição: marchinha de dois tempos, acelerada |
 | Coco | 110 | **A conferir.** Só se achou o 3+3+2 [3]; o resto é proposta nossa |
+| Maracatu | 98 | Andamento, gonguê e variação A (baque de marcação): partitura [4]. Variação B (baque imalê), caixa e agbê: Nação Estrela Brilhante do Recife [5]. Virada: "viração" da Nação Porto Rico [6] |
+| Frevo | 150 | Andamento (140 a 160) e variação A, o padrão tradicional: partitura [7]. Variação B, a caixa sincopada de dois compassos: partitura [8]. Introdução e virada partem de "Curisco" e "Chapéu de Couro" [7]. **Falta conferir de ouvido** |
 
-As viradas, introduções, finais, forças, microtempos e **todo o acompanhamento da sanfona** são nossos, a conferir de
-ouvido.
+As viradas, introduções, finais, forças e microtempos são nossos, a conferir de ouvido.
 
 1. Brisolla, T. [Dissertação, ECA-USP](https://www.teses.usp.br/teses/disponiveis/27/27158/tde-20122023-154236/publico/ThiagoBrisollaCorrigida.pdf), figuras 10 a 13.
 2. [Música Popular em Revista, v. 7, 2020](https://econtents.sbu.unicamp.br/inpec/index.php/muspop/article/download/14304/9837), exemplo 4.
 3. [Massa, episódio 11: Xaxado](https://massapodcast.org/episodes/11-xaxado).
+4. Galvão, C. L. [Per Musi 42, 2022](https://periodicos.ufmg.br/index.php/permusi/article/download/39810/30761/130526), figuras 1, 2 e 4, a partir do *Batuque Book Maracatu* (Santos e Resende, 2005).
+5. [Anais da ANPPOM 2025, artigo 84](https://anppom.org.br/anais/anaiscongresso_anppom_2025/papers/84.pdf), figuras 13, 14 e 16, a partir de Barbosa (2023).
+6. [Anais do III SIMPOM, 2014](https://seer.unirio.br/simpom/article/download/4720/4212/24233), exemplo 4.
+7. Melo, N. R. [Dissertação, UFPB](https://repositorio.ufpb.br/jspui/bitstream/123456789/19646/1/NiraldoRiannDeMelo_Dissert.pdf), figuras 8, 9 e 24 e p. 98; a 24 vem de Benck Filho (2008).
+8. Osmianski, A. [That Drum Blog, 2020](https://thatdrumblog.blogspot.com/2020/05/frevo.html), "Traditional orchestration".
 
 ## Compilar e testar
 
@@ -85,7 +84,7 @@ sh tests/roda.sh      # sequenciador isolado + aplicativo inteiro no simulador; 
 
 | Pasta | O que tem |
 | --- | --- |
-| `app/dsp/` | `ritmos.c` (os padrões: é aqui que se ajusta o groove), `seq.c` (sequenciador), `perc.c` (percussão), `tom.c` (sanfona e pífano), `acorde.c` (reconhecimento) |
+| `app/dsp/` | `ritmos.c` (os padrões: é aqui que se ajusta o groove), `seq.c` (sequenciador), `perc.c` (percussão), `tom.c` (sanfona e pífano) |
 | `app/app.c` | Tela, controles, MIDI, ajustes salvos |
 | `base/` | [fm1-base](https://github.com/charlesvestal/fm1-base) no commit `aa90426`, sem alterações |
 | `docs/ARQUITETURA.md` | Como funciona e como as próximas etapas se encaixam |

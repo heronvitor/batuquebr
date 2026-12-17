@@ -3,14 +3,11 @@ wait 900
 expect tocando 0
 expect bpm 100
 shot parado.png
-# tres modos no HOME; no da bateria as teclas tocam a percussao
+# dois modos no HOME; no da bateria as teclas tocam a percussao
 expect modo 0
 tap HOME
 wait 30
 expect modo 1
-tap HOME
-wait 30
-expect modo 2
 wait 1600
 shot bateria.png
 wav teclas.wav
@@ -68,21 +65,18 @@ expect bpm 120
 turn K1 127
 wait 30
 expect bpm 200
-turn K1 -80
-turn K2 -10
+turn K1 -127
+turn K1 -127
+wait 30
+expect bpm 30
+shot lento.png
+turn K1 90
 turn K3 2
-turn PRESET 4
 wait 30
 expect bpm 120
-expect ginga 50
 expect perc 90
-expect humaniza 50
 expect mudou 1
 shot knobs.png
-turn K4 2
-wait 30
-expect acomp 80
-shot aviso.png
 # parado, FX liga e desliga a introducao
 tap FX
 wait 30
@@ -90,10 +84,18 @@ expect intro 0
 tap SAVE
 wait 30
 expect mudou 0
+# KNOB 2 e ARP nao tem funcao: nada muda
+turn K2 3
+tap ARP
+wait 30
+expect mudou 0
+expect bpm 120
+expect perc 90
+shot aviso.png
 reboot
 wait 900
 expect bpm 120
-expect ginga 50
+expect perc 90
 expect intro 0
 expect variacao 2
 tap PLAY
@@ -116,6 +118,16 @@ expect tocando 0
 midi FA 00 00
 clock 24 20
 expect tocando 1
+wait 700
+expect tocando 0
+expect externo 0
+# o relogio externo tambem vai a 30 BPM: 83 ms por clock
+midi FA 00 00
+clock 48 83
+expect externo 1
+expect bpm >28
+expect bpm <32
+midi FC 00 00
 wait 700
 expect tocando 0
 expect externo 0

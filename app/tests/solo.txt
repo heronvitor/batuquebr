@@ -1,0 +1,69 @@
+# O solo: as 27 teclas tocam a melodia; polifonia, oitava, instrumento, MIDI; nenhuma nota fica presa
+wait 900
+expect modo 0
+expect vozes 0
+# tres teclas juntas, da esquerda: tres notas da melodia
+wav solo.wav
+key 4 down 90
+key 7 down 90
+key 11 down 90
+wait 200
+expect vozes 3
+shot solo.png
+key 4 up
+key 7 up
+key 11 up
+wait 600
+expect vozes 0
+wavstop
+expect peak_db_min -30
+# a oitava e o modo mudam com uma tecla presa: nada fica preso
+key 20 down 100
+wait 50
+tap OCT+
+expect oitava 1
+tap HOME
+wait 30
+expect modo 1
+key 20 up
+wait 600
+expect vozes 0
+tap HOME
+wait 30
+expect modo 0
+# o pifano: uma voz so
+turn ALGO 1
+wait 30
+expect solo 1
+key 0 down 100
+key 12 down 100
+wait 400
+expect vozes 1
+shot pifano.png
+key 0 up
+key 12 up
+wait 600
+expect vozes 0
+# por cima do ritmo
+tap PLAY
+wait 3000
+key 12 down 100
+wait 200
+expect tocando 1
+expect vozes 1
+key 12 up
+tap PLAY
+wait 600
+expect vozes 0
+# por MIDI: a melodia em toda a extensao, percussao no canal 10
+turn ALGO 1
+wait 30
+midi 90 30 64
+midi 90 48 64
+wait 50
+expect vozes 2
+midi 80 30 00
+midi 90 48 00
+midi 99 24 64
+wait 800
+expect vozes 0
