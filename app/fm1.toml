@@ -1,0 +1,11 @@
+# BatuqueBR: ajustes de compilacao (base/tools/build.py)
+name = "BATUQUEBR"
+id_prefix = "FM-1_77"          # identidade do pacote. Provisoria: conferir no The Firmware Hub antes de publicar
+usb_manufacturer = "BatuqueBR"
+usb_product = "BatuqueBR FM-1"
+o2 = ["dsp/*.c"]               # o audio, em -O2
+font_full = ["M"]              # as cifras: "Am7" precisa de minuscula
+words = "words.tsv"
+midi_stamp = true              # a hora de chegada de cada mensagem: o relogio MIDI sem tremor
+licence = "GPL-3.0-only"
+tagline = "ritmos brasileiros no FM-1"

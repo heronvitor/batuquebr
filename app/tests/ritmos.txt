@@ -1,0 +1,47 @@
+# Os cinco ritmos: escolher parado (muda o andamento) e tocando (entra no compasso, o andamento fica)
+wait 900
+turn SELECT 1
+wait 30
+expect pedido 1
+expect bpm 76
+wait 1600
+shot xote.png
+turn SELECT 1
+wait 1700
+expect bpm 140
+shot arrasta_pe.png
+turn SELECT 1
+wait 1700
+expect bpm 104
+shot xaxado.png
+turn SELECT 1
+wait 1700
+expect bpm 110
+shot coco.png
+# da a volta
+turn SELECT 1
+wait 30
+expect pedido 0
+expect bpm 100
+turn SELECT -1
+wait 30
+expect pedido 4
+turn SELECT 1
+tap FX
+tap PLAY
+wait 300
+expect ritmo 0
+turn SELECT 3
+wait 100
+expect ritmo 0
+shot troca.png
+wait 1300
+expect ritmo 3
+expect bpm 100
+tap PLAY
+wait 50
+# salvo e de volta
+tap SAVE
+reboot
+wait 900
+expect pedido 3

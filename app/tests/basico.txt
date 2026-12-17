@@ -1,0 +1,125 @@
+# BatuqueBR no simulador: o painel, as secoes, o relogio MIDI, os ajustes salvos. tests/roda.sh
+wait 900
+expect tocando 0
+expect bpm 100
+shot parado.png
+# tres modos no HOME; no da bateria as teclas tocam a percussao
+expect modo 0
+tap HOME
+wait 30
+expect modo 1
+tap HOME
+wait 30
+expect modo 2
+wait 1600
+shot bateria.png
+wav teclas.wav
+key 0 down 110
+wait 300
+key 0 up
+key 10 down 100
+wait 200
+key 10 up
+key 22 down 100
+wait 500
+key 22 up
+wavstop
+expect peak_db_min -30
+# PLAY com introducao, depois A
+tap PLAY
+wait 100
+expect tocando 1
+expect secao 0
+wait 2600
+expect secao 1
+shot tocando.png
+wav baiao_a.wav
+wait 4800
+wavstop
+expect peak_db_min -20
+expect peak_db_max 0
+tap ENV
+wait 30
+shot fila.png
+wait 1400
+expect secao 2
+tap LFO
+wait 1300
+expect secao 3
+shot virada.png
+wait 1200
+expect secao 2
+tap EDIT
+wait 1300
+expect secao 4
+wait 2600
+expect tocando 0
+# PLAY de novo e parar
+tap PLAY
+wait 200
+expect tocando 1
+tap PLAY
+wait 50
+expect tocando 0
+# knobs, com limites
+turn K1 20
+wait 30
+expect bpm 120
+turn K1 127
+wait 30
+expect bpm 200
+turn K1 -80
+turn K2 -10
+turn K3 2
+turn PRESET 4
+wait 30
+expect bpm 120
+expect ginga 50
+expect perc 90
+expect humaniza 50
+expect mudou 1
+shot knobs.png
+turn K4 2
+wait 30
+expect acomp 80
+shot aviso.png
+# parado, FX liga e desliga a introducao
+tap FX
+wait 30
+expect intro 0
+tap SAVE
+wait 30
+expect mudou 0
+reboot
+wait 900
+expect bpm 120
+expect ginga 50
+expect intro 0
+expect variacao 2
+tap PLAY
+wait 60
+expect secao 2
+tap PLAY
+wait 50
+# relogio externo: 24 clocks por seminima, 20 ms cada = 125 BPM; Stop para; sem clock, para sozinho
+clock 48 20
+midi FA 00 00
+clock 96 20
+expect externo 1
+expect tocando 1
+expect bpm >123
+expect bpm <127
+shot externo.png
+midi FC 00 00
+wait 30
+expect tocando 0
+midi FA 00 00
+clock 24 20
+expect tocando 1
+wait 700
+expect tocando 0
+expect externo 0
+# leitor de tela
+listen
+wait 100
+said BATUQUEBR. BAIAO. 120 BPM. PARADO

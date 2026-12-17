@@ -1,0 +1,15 @@
+# Um arquivo WAV para ouvir o baiao inteiro: intro, A, B, virada, B, final
+wait 900
+master 4096
+wav demo_baiao.wav
+tap PLAY
+wait 12500
+tap ENV
+wait 9000
+tap LFO
+wait 7000
+tap EDIT
+wait 5500
+expect tocando 0
+wavstop
+expect peak_db_max 0

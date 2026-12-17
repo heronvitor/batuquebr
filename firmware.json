@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "id": "batuquebr",
+  "name": "BatuqueBR",
+  "license": "GPL-3.0-only",
+  "tagline": "ritmos brasileiros no FM-1",
+  "hardware": {
+    "models": ["FM-1"],
+    "flash": ["856014", "B36014"],
+    "features": ["usb-audio-in", "usb-audio-out", "velocity", "pressure", "screen-reader"]
+  }
+}
