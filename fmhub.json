@@ -1,0 +1,9 @@
+{
+  "what": "Brazilian rhythms for the FM-1: baião, xote, arrasta-pé, xaxado, coco, maracatu, frevo, piseiro and funk, each with intro, A and B variations, fill and ending. Play accordion or fife solos on the keys over the groove, or play the percussion itself. Every sound is synthesized.",
+  "author": "Heron Monteiro",
+  "kinds": ["groove"],
+  "devices": ["m-vave-fm-1"],
+  "image": "docs/card.png",
+  "sounds": "own: all synthesized in the firmware",
+  "verify": "hub-af520446"
+}
