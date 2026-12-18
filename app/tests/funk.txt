@@ -3,7 +3,7 @@ wait 900
 master 4096
 turn PRESET -1
 wait 50
-expect pedido 8
+expect pedido 10
 expect bpm 130
 wav demo_funk.wav
 tap PLAY
@@ -32,13 +32,13 @@ expect peak_db_max 0
 tap FX
 tap PLAY
 wait 1000
-expect ritmo 8
-turn PRESET -1
-wait 2500
-expect ritmo 7
-turn PRESET 1
+expect ritmo 10
+turn PRESET -2
 wait 2500
 expect ritmo 8
+turn PRESET 2
+wait 2500
+expect ritmo 10
 tap PLAY
 wait 600
 # o SELECT anda pelos instrumentos dele

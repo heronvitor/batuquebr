@@ -1,7 +1,7 @@
 # Um WAV por ritmo: intro, A, B, virada, B, final
 wait 900
 master 4096
-turn PRESET 1
+turn PRESET 2
 wait 50
 wav demo_xote.wav
 tap PLAY

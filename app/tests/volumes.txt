@@ -42,33 +42,45 @@ turn K4 -10
 wait 30
 expect vol 50
 shot volume_sanfona.png
-# so passar pelo pifano, a caminho da maceta, nao muda o instrumento das teclas
+# so passar pelo pifano e pelo steel drum, a caminho da maceta, nao muda o instrumento das teclas
 turn SELECT 1
 wait 30
 expect solo 1
+turn SELECT 1
+wait 30
+expect solo 2
+turn SELECT 1
+wait 30
+expect solo 3
+turn SELECT 1
+wait 30
+expect solo 4
+turn SELECT 1
+wait 30
+expect solo 5
 turn SELECT 1
 wait 30
 expect inst 0
 expect solo 0
 # mas se ele foi tocado, fica
-turn SELECT -1
+turn SELECT -5
 wait 30
 expect solo 1
 key 12 down 100
 wait 100
 key 12 up
-turn SELECT 1
+turn SELECT 5
 wait 30
 expect inst 0
 expect solo 1
 turn ALGO -1
 wait 30
 expect solo 0
-turn SELECT -2
+turn SELECT -6
 wait 30
 expect inst 18
 # da a volta, e o ALGORITHM nao mexe no SELECT quando ele esta na percussao
-turn SELECT 2
+turn SELECT 6
 wait 30
 expect inst 0
 turn ALGO 1
@@ -110,11 +122,11 @@ turn SELECT 1
 wait 30
 expect vol 50
 # no maracatu o SELECT anda pelos instrumentos dele, e os volumes do forro ficam guardados
-turn PRESET -4
+turn PRESET -5
 wait 30
-expect pedido 5
+expect pedido 6
 expect inst 18
-turn SELECT 2
+turn SELECT 6
 wait 30
 expect inst 3
 expect vol 100
@@ -124,6 +136,6 @@ expect inst 6
 turn K4 -10
 wait 30
 expect vol 50
-turn PRESET 4
+turn PRESET 5
 wait 30
 expect inst 0

@@ -8,7 +8,9 @@
 #include "dsp/seq.h"
 
 /* --------------------------------------------------------------- ajustes --- */
-#define AJ_MAGIA 0x41425142u             /* "BQBA": outro valor carrega os padroes */
+#define AJ_MAGIA 0x42425142u             /* "BQBB": outro valor carrega os padroes */
+#define AJ_MAGIA_A 0x41425142u           /* "BQBA", ate a 0.1: sem o forro e o arrocha, que entraram no meio, e sem o
+                                          * os solos do steel drum em diante: vol[] acabava no pifano */
 #define NINST (NVOZES + NSOLOS)          /* os instrumentos do SELECT: as vozes da percussao e os solos */
 #define VOL_MAX 200
 typedef struct {
@@ -19,6 +21,8 @@ typedef struct {
     int8_t oitava;                       /* do solo, -1..2 */
     uint8_t inst, vol[NINST];            /* o escolhido no SELECT; o volume de cada um, 0..200 %, 100 = o afinado */
 } ajustes_t;
+#define AJ_TAM_A 36u                     /* o tamanho dos ajustes "BQBA" da 0.1: ate vol[19] (o pifano) */
+_Static_assert(sizeof(ajustes_t) >= AJ_TAM_A, "os ajustes encolheram: mude a conversao dos da 0.1");
 enum { M_SOLO, M_BATERIA, NMODOS };
 static ajustes_t aj;
 static uint8_t aj_mudou;                 /* SAVE aceso */
@@ -56,7 +60,20 @@ static int vol_ruim(void)
 static void aj_carrega(void)
 {
     uint32_t i;
-    if (plat_store_load(OBJ_AJUSTES, &aj, sizeof aj) != (int)sizeof aj || aj.magia != AJ_MAGIA || aj.ritmo >= NRITMOS
+    int n = plat_store_load(OBJ_AJUSTES, &aj, sizeof aj), lido = n == (int)sizeof aj;
+    if (n == (int)AJ_TAM_A && aj.magia == AJ_MAGIA_A) {
+        /* ajustes da 0.1, com 36 bytes: o comeco e o mesmo. Os ritmos depois do baiao andam um (o forro), o funk anda dois (o arrocha,
+         * depois do piseiro), e os volumes dos solos que nao havia (do steel drum em diante) comecam em
+         * 100 % */
+        static const uint8_t DA_01[] = {0, 2, 3, 4, 5, 6, 7, 8, 10};   /* o numero na 0.1 -> o de agora */
+        aj.magia = AJ_MAGIA;
+        if (aj.ritmo < sizeof DA_01)
+            aj.ritmo = DA_01[aj.ritmo];
+        for (i = NVOZES + SOLO_STEEL; i < NINST; i++)
+            aj.vol[i] = 100;
+        lido = 1;
+    }
+    if (!lido || aj.magia != AJ_MAGIA || aj.ritmo >= NRITMOS
         || aj.bpm < BPM_MIN || aj.bpm > BPM_MAX || aj.vol_perc > 100u
         || aj.com_intro > 1u || (aj.variacao != SEC_A && aj.variacao != SEC_B)
         || aj.modo >= NMODOS || aj.solo >= NSOLOS || aj.oitava < -1 || aj.oitava > 2
@@ -330,10 +347,11 @@ static void diz(const char *nome, uint32_t v, const char *un)
 }
 
 static const char *const MODO_NOME[NMODOS] = {"SOLO", "BATERIA"};
-static const char *const SOLO_NOME[NSOLOS] = {"SANFONA", "PÍFANO"};
+static const char *const SOLO_NOME[NSOLOS] = {"SANFONA", "PÍFANO", "STEEL DRUM", "BUZINA", "ÓRGÃO", "GUITARRA"};
 static const char *const INST_NOME[NINST] = {"MACETA", "BACALHAU", "TRIÂNGULO", "ALFAIA", "CAIXA", "GONGUÊ", "AGBÊ",
                                                "SURDO", "PANDEIRO", "BUMBO", "CAIXA", "CHIMBAL", "TOM", "AGOGÔ",
-                                               "808", "GRAVE", "AGUDO", "PALMA", "SANFONA", "PÍFANO"};
+                                               "808", "GRAVE", "AGUDO", "PALMA", "SANFONA", "PÍFANO",
+                                               "STEEL DRUM", "BUZINA", "ÓRGÃO", "GUITARRA"};
 static const char *const SEC_NOME[NSECOES] = {"INTRO", "A", "B", "VIRADA", "FINAL"};
 static const uint8_t SEC_BOTAO[NSECOES] = {B_FX, B_SEL, B_ENV, B_LFO, B_EDIT};   /* os cinco da fileira de cima */
 

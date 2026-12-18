@@ -6,6 +6,7 @@
  * introducoes e os finais sao nossos, um ponto de partida para ajustar de ouvido.
  *   Brisolla, T. (ECA-USP, 2022): teses.usp.br/teses/disponiveis/27/27158/tde-20122023-154236
  *   Musica Popular em Revista v. 7 e020009 (Unicamp, 2020)
+ *   Santos, C. (2013), p. 105, e Dias e Dupan (2017), p. 17: o forro, pelas duas fontes acima
  *   Galvao, C. L. Per Musi 42 e224215 (UFMG, 2022), que transcreve o Batuque Book Maracatu (Santos e Resende, 2005)
  *   Anais da ANPPOM 2025, artigo 84, que transcreve Barbosa (2023): a Nacao Estrela Brilhante do Recife
  *   Anais do III SIMPOM (2014), p. 1180: a Nacao Porto Rico
@@ -244,6 +245,53 @@ static const toque_t COCO_FINAL[] = {
     Og(0, 94, 0), Oa(2, 72, 0), Oa(3, 88, -3), Og(6, 96, -2), Og(8, 112, 0),
 };
 
+/* ---------------------------------------------------------------- forro, 2/4
+ * O forro pe-de-serra de Jackson do Pandeiro. Zabumba: Santos (2013, p. 105), transcrito em Musica Popular em
+ * Revista 7 (2020), ex. 14, e Dias e Dupan (2017, p. 17), em Brisolla (USP, 2022), fig. 15; 96 a 106 BPM.
+ * Parece o baiao, mas os graves trocam: o primeiro solto e o segundo preso (no baiao, o contrario), o bacalhau
+ * acentua o tempo 2, e entra mais um grave na ultima semicolcheia. Graves + bacalhau dos passos 4 e 6: a habanera.
+ * passo:      0 1 2 3 4 5 6 7
+ * maceta:     a . . x . . . a     levada 2 de Santos e a de Dias e Dupan
+ * bacalhau:   . . x . A . x .
+ * B, 1o:      a x x x A . x x     levada 1 (o ultimo grave sem marca: preso, escolha nossa)
+ * B, 2o:      a a . x A . x a     levada 3
+ * agogo:      G . . G A . A .     a habanera: grave nos graves da maceta, aguda no bacalhau
+ * O balanco (FS, as semicolcheias pares um pouco atrasadas) e nosso, a conferir de ouvido: as fontes dizem so que o
+ * forro e "mais suingado" que o baiao. */
+#define FS 10
+#define TRI_FORRO(p) Tx((p), 82, 0), Tx((p) + 1, 50, FS), Ta((p) + 2, 112, 0), Tx((p) + 3, 58, FS), \
+                     Tx((p) + 4, 84, 0), Tx((p) + 5, 50, FS), Ta((p) + 6, 116, 0), Tx((p) + 7, 58, FS)
+#define ZAB_FORRO(p) Ma((p), 118, 0), Bx((p) + 2, 58, 0), Mx((p) + 3, 102, FS), Ba((p) + 4, 114, 0), \
+                     Ba((p) + 6, 88, 0), Ma((p) + 7, 94, FS)
+#define AGO_FORRO(p) Og((p), 94, 0), Og((p) + 3, 82, FS), Oa((p) + 4, 96, 0), Oa((p) + 6, 84, 0)
+
+static const toque_t FORRO_INTRO[] = {
+    TRI_FORRO(0), TRI_FORRO(8),
+    Ma(8, 104, 0), Mx(11, 96, FS), Ba(12, 106, 0), Ba(14, 92, 0), Ma(15, 98, FS),
+    Og(8, 74, 0), Oa(12, 86, 0), Oa(14, 80, 0),
+};
+static const toque_t FORRO_A[] = {
+    TRI_FORRO(0), TRI_FORRO(8), AGO_FORRO(0), AGO_FORRO(8),
+    ZAB_FORRO(0), ZAB_FORRO(8), Bx(13, 40, FS),
+};
+static const toque_t FORRO_B[] = {
+    TRI_FORRO(0), TRI_FORRO(8), AGO_FORRO(0), AGO_FORRO(8), Oa(2, 58, 0), Oa(10, 58, 0),
+    Ma(0, 118, 0), Bx(1, 50, FS), Bx(2, 62, 0), Mx(3, 102, FS), Ba(4, 116, 0), Ba(6, 90, 0), Mx(7, 88, FS),
+    Ma(8, 116, 0), Ma(9, 92, FS), Mx(11, 104, FS), Ba(12, 116, 0), Bx(13, 46, FS), Ba(14, 92, 0), Ma(15, 98, FS),
+};
+static const toque_t FORRO_VIRADA[] = {
+    TRI_FORRO(0),
+    Ma(0, 118, 0), Bx(1, 62, FS), Ba(2, 84, 0), Mx(3, 104, FS), Ba(4, 102, 0), Ma(5, 96, FS), Ba(5, 90, FS),
+    Ba(6, 108, 0), Ma(7, 118, FS), Ba(7, 116, FS),
+    Og(0, 94, 0), Og(3, 84, FS), Oa(4, 90, 0), Oa(5, 84, FS), Og(6, 100, 0), Og(7, 106, FS),
+};
+static const toque_t FORRO_FINAL[] = {
+    TRI_FORRO(0), Ta(8, 122, 0),
+    ZAB_FORRO(0),
+    Ma(8, 127, 0), Ba(8, 116, 0),
+    AGO_FORRO(0), Og(8, 112, 0),
+};
+
 /* ------------------------------------------------- maracatu de baque virado, 4/4
  * Uma secao e um compasso de 16 semicolcheias. Andamento, gongue e marcacao: Per Musi, fig. 1, 2 e 4. Caixa, agbe e
  * baque imale: ANPPOM, fig. 13, 14 e 16. Viracao: SIMPOM, ex. 4. Intro, final e forcas sao nossos, e os microtempos
@@ -380,6 +428,50 @@ static const toque_t PISEIRO_FINAL[] = {            /* o ultimo compasso do loop
     BREQUE(0), Ka(8, 127), Ea(8, 45),
 };
 
+/* -------------------------------------------------------------- arrocha, 4/4
+ * A CONFERIR DE OUVIDO: sem partitura nem gravacao medida, tudo e proposta nossa, no jeito das levadas de teclado do
+ * arrocha baiano: lento e romantico, com a bateria eletronica do piseiro (eletro.c). O bumbo faz o 3 + 3 + 2 em cada
+ * metade, a caixa marca o 2 e o 4 com dois toques fantasmas, e o chimbal anda em semicolcheias, as do tempo mais
+ * fortes. Um toque so de tom, a pedido, no acento do arrocha: a ultima semicolcheia do terceiro tempo (passo 11), junto com o bumbo. Na B
+ * o chimbal abre no fim do compasso e o bumbo puxa o seguinte.
+ * passo:      0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * bumbo:      K . . K . . . . K . . K . . . .
+ * tom:        . . . . . . . . . . . T . . . .
+ * caixa:      . . . . C . . c . . . . C . . c     c fantasma
+ * chimbal:    x x x x x x x x x x x x x x x x     B: o aberto no passo e (14) */
+#define KR(p, f) {p, VOZ_BUMBO, ART_ABERTO, f, 0}
+#define ER(p, f) {p, VOZ_CAIXA_ELET, ART_ABERTO, f, 0}
+#define ERf(p, f) {p, VOZ_CAIXA_ELET, ART_ABAFADO, f, 0}    /* a caixa fraca */
+#define HRa(p, f) {p, VOZ_CHIMBAL, ART_ABERTO, f, 0}
+#define HRx(p, f) {p, VOZ_CHIMBAL, ART_ABAFADO, f, 0}
+#define TR(p, a, f) {p, VOZ_TOM, a, f, 0}
+#define BUMBO_ARR KR(0, 127), KR(3, 104), KR(8, 120), KR(11, 100)
+#define CAIXA_ARR ER(4, 127), ERf(7, 52), ER(12, 127), ERf(15, 58)
+#define CHI_TEMPO(p) HRx((p), 118), HRx((p) + 1, 58), HRx((p) + 2, 92), HRx((p) + 3, 60)
+#define CHI_ARR CHI_TEMPO(0), CHI_TEMPO(4), CHI_TEMPO(8), CHI_TEMPO(12)
+
+static const toque_t ARROCHA_INTRO[] = {             /* o chimbal conta, e os tons descem em colcheias */
+    CHI_TEMPO(0), CHI_TEMPO(4), ER(4, 90),
+    KR(8, 120), TR(8, 1, 100), TR(10, 2, 104), TR(12, 3, 110), TR(14, 4, 118), ER(15, 96),
+};
+#define TOM_ARR TR(11, 3, 116)
+
+static const toque_t ARROCHA_A[] = {
+    BUMBO_ARR, TOM_ARR, CAIXA_ARR, CHI_ARR,
+};
+static const toque_t ARROCHA_B[] = {
+    BUMBO_ARR, TOM_ARR, KR(14, 92), ER(4, 127), ERf(7, 52), ER(12, 127), ERf(10, 46),
+    CHI_TEMPO(0), CHI_TEMPO(4), CHI_TEMPO(8), HRx(12, 118), HRx(13, 58), HRa(14, 104), HRx(15, 70),
+};
+static const toque_t ARROCHA_VIRADA[] = {           /* meio compasso da levada, e os tons em semicolcheias */
+    KR(0, 127), KR(3, 104), ER(4, 127), ERf(7, 52), CHI_TEMPO(0), CHI_TEMPO(4),
+    KR(8, 120), TR(8, 0, 88), TR(9, 0, 80), TR(10, 1, 98), TR(11, 1, 90), KR(12, 110), TR(12, 2, 112),
+    TR(13, 3, 104), TR(14, 4, 120), TR(15, 5, 112), ER(15, 110),
+};
+static const toque_t ARROCHA_FINAL[] = {            /* tudo no 1, e o chimbal aberto soando */
+    KR(0, 127), ER(0, 120), HRa(0, 116), TR(0, 5, 110),
+};
+
 /* ------------------------------------------------------------------ funk, 4/4
  * Transcrito de uma base de funk: Gaso DJ, "Base de funk pra rimar na hora", canal Profissao DJ,
  * youtube.com/watch?v=c53Ifm3Ob3M. A base e um so ciclo de dois compassos que se repete igual do comeco ao fim (34
@@ -433,9 +525,11 @@ static const toque_t FUNK_FINAL[] = {               /* tudo junto no 1, e o 808 
 #define SECOES(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 2), [SEC_A] = PADRAO(R##_A, 2), [SEC_B] = PADRAO(R##_B, 2), \
                    [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 2)}
 
-/* a ordem e o numero de cada ritmo sao salvos nos ajustes: os novos entram no fim */
+/* o numero de cada ritmo e salvo nos ajustes: um ritmo novo entra no fim, ou, fora do fim, com uma nova AJ_MAGIA
+ * em app.c e a conversao dos ajustes antigos (o forro entrou assim, depois do baiao, e o arrocha, depois do piseiro) */
 const ritmo_t RITMOS[] = {
     {"BAIÃO", 100, 8, FORRO, SECOES(BAIAO)},
+    {"FORRÓ", 106, 8, FORRO, SECOES(FORRO)},
     {"XOTE", 76, 8, FORRO, SECOES(XOTE)},
     {"ARRASTA-PÉ", 140, 8, FORRO, SECOES(ARRASTA)},
     {"XAXADO", 104, 8, FORRO, SECOES(XAXADO)},
@@ -443,6 +537,7 @@ const ritmo_t RITMOS[] = {
     {"MARACATU", 98, 16, 4, {VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE}, SECOES4(MARACATU)},
     {"FREVO", 150, 8, 3, {VOZ_SURDO, VOZ_CAIXA, VOZ_PANDEIRO}, SECOES(FREVO)},
     {"PISEIRO", 82, 16, 4, {VOZ_BUMBO, VOZ_TOM, VOZ_CAIXA_ELET, VOZ_CHIMBAL}, SECOES4(PISEIRO)},
+    {"ARROCHA", 72, 16, 4, {VOZ_BUMBO, VOZ_TOM, VOZ_CAIXA_ELET, VOZ_CHIMBAL}, SECOES4(ARROCHA)},
     {"FUNK", 130, 16, 4, {VOZ_808, VOZ_TUM, VOZ_TA, VOZ_PALMA}, SECOES_FUNK(FUNK)},
 };
 const uint32_t NRITMOS = sizeof(RITMOS) / sizeof(RITMOS[0]);

@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * BatuqueBR: os instrumentos com altura, por FM: a sanfona e o pifano.
+ * BatuqueBR: os instrumentos com altura: os solos (sanfona, pifano, steel drum, buzina, orgao,
+ * guitarra).
  * Chamado so pela interrupcao de audio. */
 #pragma once
 #include <stdint.h>
 
-enum { SOLO_SANFONA, SOLO_PIFANO, NSOLOS };   /* a rabeca entra no fim */
+enum { SOLO_SANFONA, SOLO_PIFANO, SOLO_STEEL, SOLO_BUZINA, SOLO_ORGAO, SOLO_GUITARRA, NSOLOS };   /* novos solos (a rabeca) entram no fim */
 
 void tom_inicia(void);
 void tom_solo_liga(uint32_t nota, float forca, uint32_t instrumento);

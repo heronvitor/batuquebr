@@ -1,10 +1,15 @@
-# Os oito ritmos: escolher parado (muda o andamento) e tocando (entra no compasso, o andamento fica)
+# Os onze ritmos: escolher parado (muda o andamento) e tocando (entra no compasso, o andamento fica)
 wait 900
 turn PRESET 1
 wait 30
 expect pedido 1
-expect bpm 76
+expect bpm 106
 wait 1600
+shot forro.png
+turn PRESET 1
+wait 1700
+expect pedido 2
+expect bpm 76
 shot xote.png
 turn PRESET 1
 wait 1700
@@ -20,25 +25,30 @@ expect bpm 110
 shot coco.png
 turn PRESET 1
 wait 1700
-expect pedido 5
+expect pedido 6
 expect bpm 98
 expect inst 3
 shot maracatu.png
 turn PRESET 1
 wait 1700
-expect pedido 6
+expect pedido 7
 expect bpm 150
 expect inst 7
 shot frevo.png
 turn PRESET 1
 wait 1700
-expect pedido 7
+expect pedido 8
 expect bpm 82
 expect inst 9
 shot piseiro.png
 turn PRESET 1
 wait 30
-expect pedido 8
+expect pedido 9
+expect bpm 72
+shot arrocha.png
+turn PRESET 1
+wait 30
+expect pedido 10
 expect bpm 130
 expect inst 14
 shot funk.png
@@ -50,7 +60,7 @@ expect inst 0
 expect bpm 100
 turn PRESET -1
 wait 30
-expect pedido 8
+expect pedido 10
 turn PRESET 1
 tap FX
 tap PLAY

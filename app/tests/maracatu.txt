@@ -1,9 +1,9 @@
 # O maracatu inteiro: intro, A (marcacao), B (imale), virada, final; depois cada instrumento nas teclas, do grave ao agudo
 wait 900
 master 4096
-turn PRESET -4
+turn PRESET -5
 wait 50
-expect pedido 5
+expect pedido 6
 wav demo_maracatu.wav
 tap PLAY
 wait 1500
@@ -26,23 +26,23 @@ expect tocando 0
 wavstop
 expect peak_db_max 0
 # do baiao para o maracatu e de volta, tocando: entra no compasso
-turn PRESET 4
+turn PRESET 5
 wait 30
 expect pedido 0
 tap PLAY
 wait 3500
 expect ritmo 0
-turn PRESET -4
+turn PRESET -5
 wait 2600
-expect ritmo 5
+expect ritmo 6
 shot maracatu_troca.png
-turn PRESET 4
+turn PRESET 5
 wait 2700
 expect ritmo 0
 tap PLAY
 wait 600
 # as teclas no modo bateria
-turn PRESET -4
+turn PRESET -5
 tap HOME
 wait 1700
 expect modo 1

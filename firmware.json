@@ -5,7 +5,7 @@
   "author": "Heron Monteiro",
   "license": "GPL-3.0-only",
   "tagline": "ritmos brasileiros no FM-1",
-  "description": "BatuqueBR turns the M-VAVE FM-1 into a Brazilian rhythm machine: baião, xote, arrasta-pé, xaxado and coco on zabumba, agogô and triangle; maracatu de baque virado on alfaia, caixa, gonguê and agbê; frevo, piseiro and funk. Each rhythm has an intro, A and B variations, a fill and an ending. The keys play accordion or fife solos over the groove, or the percussion itself. Every sound is synthesized.",
+  "description": "BatuqueBR turns the M-VAVE FM-1 into a Brazilian rhythm machine: baião, forró, xote, arrasta-pé, xaxado and coco on zabumba, agogô and triangle; maracatu de baque virado on alfaia, caixa, gonguê and agbê; frevo, piseiro, arrocha and funk. Each rhythm has an intro, A and B variations, a fill and an ending. The keys play accordion, fife, steel drum, horn, organ or guitar solos over the groove, or the percussion itself. Every sound is synthesized.",
   "tags": ["drum-machine", "groovebox", "synth"],
   "install": "https://github.com/heronvitor/batuquebr/releases",
   "source": "https://github.com/heronvitor/batuquebr",

@@ -1,0 +1,19 @@
+# O arrocha inteiro: intro, A, B, virada, final
+wait 900
+master 4096
+turn PRESET -2
+wait 50
+expect pedido 9
+expect bpm 72
+wav demo_arrocha.wav
+tap PLAY
+wait 15000
+tap ENV
+wait 14000
+tap LFO
+wait 7000
+tap EDIT
+wait 7000
+expect tocando 0
+wavstop
+expect peak_db_max 0

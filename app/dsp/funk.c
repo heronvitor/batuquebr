@@ -9,7 +9,7 @@
 #include "perc.h"
 #include "funk.h"
 
-#define G808_NIVEL 0.293f
+#define G808_NIVEL 0.73f                 /* +3 dB a pedido (antes 0.52) */
 #define TUM_NIVEL 0.43f
 #define TA_NIVEL 2.24f
 #define PAL_NIVEL 0.50f
@@ -62,6 +62,12 @@ static const float G808_DESCE[NARTS] = {0.009f, 0.014f};
 static const float G808_SEGURA[NARTS] = {0.30f, 0.25f};
 static const float G808_G[NARTS] = {1.0f, 0.575f};     /* a curta, ~2 dB abaixo da longa */
 #define G808_EXCESSO 190.0f
+/* os harmonicos 2 a 5, que a base nao tem (la o 808 e quase um seno puro): 50 Hz quase nao sai de um alto-falante
+ * pequeno, e com eles o ouvido escuta a mesma nota pelos harmonicos. Proposta nossa, para o FM-1 */
+#define G808_H2 0.45f
+#define G808_H3 0.32f
+#define G808_H4 0.20f
+#define G808_H5 0.10f
 static struct {
     float fase, amp, alvo, hz, desce, cai_d, solta, ataque;
     float solta_art[NARTS], cai_art[NARTS];
@@ -242,7 +248,11 @@ void funk_render(float *l, float *r, uint32_t n, const float *vol_alvo)
             g808.fase += (g808.hz + G808_EXCESSO * g808.desce) * (1.0f / TAXA);
             if (g808.fase >= 1.0f)
                 g808.fase -= 1.0f;
-            s += vol[0] * G808_NIVEL * satura(0.85f * g808.amp * fm_sin_turns(g808.fase));
+            {
+                float f1 = g808.fase, o = fm_sin_turns(f1) + G808_H2 * fm_sin_turns(2.0f * f1) + G808_H3 * fm_sin_turns(3.0f * f1)
+                    + G808_H4 * fm_sin_turns(4.0f * f1) + G808_H5 * fm_sin_turns(5.0f * f1);
+                s += vol[0] * G808_NIVEL * satura(0.62f * g808.amp * o);
+            }
         }
         if (tambor) {
             float c = 0.0f, h;

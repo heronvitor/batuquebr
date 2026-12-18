@@ -20,7 +20,7 @@ wait 2600
 shot agogo_baiao_b.png
 wavstop
 tap SEL
-turn PRESET 1
+turn PRESET 2
 wait 2000
 wav agogo_xote.wav
 wait 3200
@@ -46,7 +46,7 @@ wavstop
 shot agogo_coco.png
 tap PLAY
 wait 600
-turn PRESET -4
+turn PRESET -5
 wait 30
 expect pedido 0
 # as teclas no modo bateria: 15 a 17 a campana grave, 18 a 20 a aguda

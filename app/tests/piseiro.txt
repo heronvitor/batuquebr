@@ -1,9 +1,9 @@
 # O piseiro inteiro: intro, A (chimbal fechado), B (aberto), virada, final; depois cada instrumento nas teclas
 wait 900
 master 4096
-turn PRESET -2
+turn PRESET -3
 wait 50
-expect pedido 7
+expect pedido 8
 expect bpm 82
 wav demo_piseiro.wav
 tap PLAY
@@ -30,13 +30,13 @@ expect peak_db_max 0
 tap FX
 tap PLAY
 wait 1000
-expect ritmo 7
+expect ritmo 8
 turn PRESET -2
 wait 3200
-expect ritmo 5
+expect ritmo 6
 turn PRESET 2
 wait 2700
-expect ritmo 7
+expect ritmo 8
 tap PLAY
 wait 600
 # o SELECT anda pelos instrumentos dele

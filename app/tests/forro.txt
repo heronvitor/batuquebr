@@ -1,0 +1,43 @@
+# O forro inteiro: intro, A, B, virada, final; depois do forro para o baiao e de volta, tocando
+wait 900
+master 4096
+turn PRESET 1
+wait 50
+expect pedido 1
+expect bpm 106
+expect inst 0
+wav demo_forro.wav
+tap PLAY
+wait 800
+expect secao 0
+wait 1800
+expect secao 1
+shot forro_a.png
+wait 14000
+tap ENV
+wait 3000
+expect secao 2
+shot forro_b.png
+wait 11000
+tap LFO
+wait 3000
+expect secao 2
+tap EDIT
+wait 4000
+expect tocando 0
+wavstop
+expect peak_db_max 0
+# do forro para o baiao (mesmo compasso e instrumentos, outro andamento) e de volta
+tap FX
+tap PLAY
+wait 1000
+expect ritmo 1
+turn PRESET -1
+wait 2500
+expect ritmo 0
+expect bpm 106
+turn PRESET 1
+wait 2500
+expect ritmo 1
+tap PLAY
+wait 600
