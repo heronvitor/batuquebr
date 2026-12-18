@@ -11,7 +11,8 @@
  *   Anais do III SIMPOM (2014), p. 1180: a Nacao Porto Rico
  *   Melo, N. R. (UFPB, 2019): repositorio.ufpb.br/jspui/handle/123456789/19646, que reproduz Benck Filho (2008)
  *   Osmianski, A. That Drum Blog (2020): thatdrumblog.blogspot.com/2020/05/frevo.html
- *   Brum, J. Loop pisadinha com viradas - piseiro - 82 BPM: youtube.com/watch?v=FdNrrinpxGs (o piseiro, medido) */
+ *   Brum, J. Loop pisadinha com viradas - piseiro - 82 BPM: youtube.com/watch?v=FdNrrinpxGs (o piseiro, medido)
+ *   Gaso DJ. Base de funk pra rimar na hora, canal Profissao DJ: youtube.com/watch?v=c53Ifm3Ob3M (o funk, medido) */
 #include "ritmo.h"
 
 #define Ma(p, f, d) {p, VOZ_MACETA, ART_ABERTO, f, d}
@@ -379,9 +380,56 @@ static const toque_t PISEIRO_FINAL[] = {            /* o ultimo compasso do loop
     BREQUE(0), Ka(8, 127), Ea(8, 45),
 };
 
+/* ------------------------------------------------------------------ funk, 4/4
+ * Transcrito de uma base de funk: Gaso DJ, "Base de funk pra rimar na hora", canal Profissao DJ,
+ * youtube.com/watch?v=c53Ifm3Ob3M. A base e um so ciclo de dois compassos que se repete igual do comeco ao fim (34
+ * vezes, com diferenca de 0,3 a 0,6 % entre eles). O andamento (130,00 BPM), a grade, cada toque, as forcas e o
+ * microtempo sairam da media dos ciclos alinhados: o 808 abaixo de 100 Hz, o tambor grave pelo modo de 254 Hz, o agudo
+ * pelo de 645 Hz, a palma pelo ruido de 3 a 5 kHz. Os timbres estao em funk.c.
+ * passo:      0 1 2 3 4 5 6 7 8 9 a b c d e f | 0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * 808:        . L . . . . . . . . . . . . . . | . C . . . . . . . . . . . . . .    L longo (49,7 Hz), C curto (60,2 Hz)
+ * grave:      G . . . . . . . g G . . . . . . | G . . . . . . . g G . . . . . .    g fraco
+ * agudo:      . . . . A . . A . . . A . A . . | . . . . A . . A . . . A . A . .
+ * palma:      . . . . . . . . . . . . . . . . | . P . . . . . . . . . . . . . .
+ * O microtempo (em % de um passo) e o que da o balanco. Medido contra o grave do passo 0: o grave do passo 9 atrasa 15,
+ * o agudo do 11 atrasa 21 e os outros agudos 12 a 16, o 808 entra 16 e 25 atrasado, a palma 20, e o grave fraco adianta
+ * 6. Medido o audio da base e o do BatuqueBR com o mesmo detector, o grave sintetizado chegava 5 antes: todos os graves
+ * levam mais 5, o que deixa os outros toques no mesmo lugar em relacao a eles.
+ * A base nao tem introducao, virada, final nem segunda levada: tudo isso e proposta nossa, feita so com os toques dela. */
+#define G8(p, a, d) {p, VOZ_808, a, 127, d}
+#define TU(p, f, d) {p, VOZ_TUM, ART_ABERTO, f, d}
+#define TA(p, f, d) {p, VOZ_TA, ART_ABERTO, f, d}
+#define PL(p, a, d) {p, VOZ_PALMA, a, 127, d}
+/* um compasso dos tambores, igual nos dois */
+#define TAMBORES(p) TU((p), 127, 5), TU((p) + 8, 38, -1), TU((p) + 9, 127, 20), \
+                    TA((p) + 4, 110, 12), TA((p) + 7, 103, 12), TA((p) + 11, 127, 21), TA((p) + 13, 118, 16)
+#define TAMBORES2(p) TU((p), 127, 5), TU((p) + 8, 49, -1), TU((p) + 9, 127, 20), \
+                     TA((p) + 4, 118, 12), TA((p) + 7, 110, 12), TA((p) + 11, 127, 21), TA((p) + 13, 118, 16)
+
+static const toque_t FUNK_INTRO[] = {               /* so os tambores, um compasso, para o 808 entrar com a levada */
+    TAMBORES(0),
+};
+static const toque_t FUNK_A[] = {                   /* a base */
+    TAMBORES(0), TAMBORES2(16), G8(1, ART_ABERTO, 16), G8(17, ART_ABAFADO, 25), PL(17, ART_ABERTO, 20),
+};
+static const toque_t FUNK_B[] = {                   /* a base com a palma tambem no primeiro compasso */
+    TAMBORES(0), TAMBORES2(16), G8(1, ART_ABERTO, 16), G8(17, ART_ABAFADO, 25), PL(1, ART_ABERTO, 20),
+    PL(17, ART_ABERTO, 20),
+};
+static const toque_t FUNK_VIRADA[] = {              /* a primeira metade da base e o agudo em semicolcheias */
+    TU(0, 127, 5), TA(4, 110, 12), TA(7, 103, 12), G8(1, ART_ABERTO, 16),
+    TU(8, 127, 5), TA(9, 70, 12), TA(10, 82, 12), TA(11, 94, 21), TU(12, 127, 5), TA(13, 106, 16), TA(14, 118, 12),
+    TA(15, 127, 12),
+};
+static const toque_t FUNK_FINAL[] = {               /* tudo junto no 1, e o 808 longo soa ate acabar */
+    TU(0, 127, 5), G8(0, ART_ABERTO, 5), PL(0, ART_ABERTO, 5), TA(0, 110, 5),
+};
+
 #define FORRO 4, {VOZ_MACETA, VOZ_BACALHAU, VOZ_AGOGO, VOZ_TRIANGULO}
 #define SECOES4(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 1), [SEC_A] = PADRAO(R##_A, 1), [SEC_B] = PADRAO(R##_B, 1), \
                     [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 1)}
+#define SECOES_FUNK(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 1), [SEC_A] = PADRAO(R##_A, 2), [SEC_B] = PADRAO(R##_B, 2), \
+                        [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 1)}
 #define SECOES(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 2), [SEC_A] = PADRAO(R##_A, 2), [SEC_B] = PADRAO(R##_B, 2), \
                    [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 2)}
 
@@ -395,5 +443,6 @@ const ritmo_t RITMOS[] = {
     {"MARACATU", 98, 16, 4, {VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE}, SECOES4(MARACATU)},
     {"FREVO", 150, 8, 3, {VOZ_SURDO, VOZ_CAIXA, VOZ_PANDEIRO}, SECOES(FREVO)},
     {"PISEIRO", 82, 16, 4, {VOZ_BUMBO, VOZ_TOM, VOZ_CAIXA_ELET, VOZ_CHIMBAL}, SECOES4(PISEIRO)},
+    {"FUNK", 130, 16, 4, {VOZ_808, VOZ_TUM, VOZ_TA, VOZ_PALMA}, SECOES_FUNK(FUNK)},
 };
 const uint32_t NRITMOS = sizeof(RITMOS) / sizeof(RITMOS[0]);

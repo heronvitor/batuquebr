@@ -45,7 +45,7 @@ static void confere_laco(uint32_t t0, double passo, double folga)
         uint32_t j = (uint32_t)(log_[i].t - p->toques);
         double v;
         if (j >= p->n) { CONFERE(0, "toque de outra secao"); return; }
-        v = (usado[j]++ * 16.0 + log_[i].t->passo + log_[i].t->desvio / 100.0) * passo;
+        v = (usado[j]++ * (double)(p->compassos * RITMOS[seq_aj.ritmo].passos) + log_[i].t->passo + log_[i].t->desvio / 100.0) * passo;
         pior = fmax(pior, fabs((double)(log_[i].a - t0) - v));
     }
     CONFERE(pior <= folga, "erro de tempo de %.1f amostras (ate %.1f)", pior, folga);

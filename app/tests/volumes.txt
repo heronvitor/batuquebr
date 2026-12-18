@@ -32,11 +32,11 @@ expect vol 100
 # um solo no SELECT passa a ser o das teclas, e o ALGORITHM leva o SELECT junto
 turn SELECT 4
 wait 30
-expect inst 15
+expect inst 19
 expect solo 1
 turn ALGO -1
 wait 30
-expect inst 14
+expect inst 18
 expect solo 0
 turn K4 -10
 wait 30
@@ -66,7 +66,7 @@ wait 30
 expect solo 0
 turn SELECT -2
 wait 30
-expect inst 14
+expect inst 18
 # da a volta, e o ALGORITHM nao mexe no SELECT quando ele esta na percussao
 turn SELECT 2
 wait 30
@@ -110,10 +110,10 @@ turn SELECT 1
 wait 30
 expect vol 50
 # no maracatu o SELECT anda pelos instrumentos dele, e os volumes do forro ficam guardados
-turn PRESET -3
+turn PRESET -4
 wait 30
 expect pedido 5
-expect inst 14
+expect inst 18
 turn SELECT 2
 wait 30
 expect inst 3
@@ -124,6 +124,6 @@ expect inst 6
 turn K4 -10
 wait 30
 expect vol 50
-turn PRESET 3
+turn PRESET 4
 wait 30
 expect inst 0

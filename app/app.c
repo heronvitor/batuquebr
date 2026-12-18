@@ -119,6 +119,8 @@ static void midi_nota(uint32_t nota, uint32_t vel)           /* percussao Genera
         {33, VOZ_BUMBO, ART_ABERTO}, {34, VOZ_BUMBO, ART_ABAFADO}, {31, VOZ_CAIXA_ELET, ART_ABERTO}, {32, VOZ_CAIXA_ELET, ART_ABAFADO},
         {46, VOZ_CHIMBAL, ART_ABERTO}, {44, VOZ_CHIMBAL, ART_ABAFADO},
         {50, VOZ_TOM, 0}, {48, VOZ_TOM, 1}, {47, VOZ_TOM, 2}, {45, VOZ_TOM, 3}, {29, VOZ_TOM, 4}, {30, VOZ_TOM, 5},
+        {25, VOZ_808, ART_ABERTO}, {26, VOZ_808, ART_ABAFADO}, {64, VOZ_TUM, ART_ABERTO}, {66, VOZ_TUM, ART_ABAFADO},
+        {63, VOZ_TA, ART_ABERTO}, {62, VOZ_TA, ART_ABAFADO}, {28, VOZ_PALMA, ART_ABERTO}, {27, VOZ_PALMA, ART_ABAFADO},
     };
     const ritmo_t *r = &RITMOS[aj.ritmo];
     uint32_t i, gongue = 0;
@@ -331,7 +333,7 @@ static const char *const MODO_NOME[NMODOS] = {"SOLO", "BATERIA"};
 static const char *const SOLO_NOME[NSOLOS] = {"SANFONA", "PÍFANO"};
 static const char *const INST_NOME[NINST] = {"MACETA", "BACALHAU", "TRIÂNGULO", "ALFAIA", "CAIXA", "GONGUÊ", "AGBÊ",
                                                "SURDO", "PANDEIRO", "BUMBO", "CAIXA", "CHIMBAL", "TOM", "AGOGÔ",
-                                               "SANFONA", "PÍFANO"};
+                                               "808", "GRAVE", "AGUDO", "PALMA", "SANFONA", "PÍFANO"};
 static const char *const SEC_NOME[NSECOES] = {"INTRO", "A", "B", "VIRADA", "FINAL"};
 static const uint8_t SEC_BOTAO[NSECOES] = {B_FX, B_SEL, B_ENV, B_LFO, B_EDIT};   /* os cinco da fileira de cima */
 
@@ -578,12 +580,13 @@ static void desenha_solo(void)           /* o instrumento que as teclas tocam, e
 
 static void desenha_grade(void)          /* os toques da secao, uma linha por voz, e onde estamos */
 {
-    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI", "ALF", "CAI", "GON", "AGB", "SUR", "PAN", "BUM", "CAI", "CHI", "TOM", "AGO"};
+    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI", "ALF", "CAI", "GON", "AGB", "SUR", "PAN", "BUM", "CAI", "CHI", "TOM", "AGO",
+                                                   "808", "GRA", "AGU", "PAL"};
     uint32_t sec = seq_es.tocando ? seq_es.secao % NSECOES : aj.variacao, i, j;
     const ritmo_t *r = &RITMOS[seq_es.tocando ? seq_es.ritmo : aj.ritmo];
     const padrao_t *p = &r->secao[sec];
     uint32_t np = (uint32_t)p->compassos * r->passos;
-    int32_t dx = np > 8u ? 12 : 24, x0 = 40, alto = r->nvozes > 3u ? 21 : 27, cheia = alto - 9;
+    int32_t dx = np > 16u ? 6 : np > 8u ? 12 : 24, x0 = 40, alto = r->nvozes > 3u ? 21 : 27, cheia = alto - 9;
     cv_begin(240, 84, C_BLACK);
     if (seq_es.tocando)
         cv_rect(x0 + (int32_t)seq_es.passo * dx, 0, dx - 1, 84, C_LINE);
@@ -600,11 +603,11 @@ static void desenha_grade(void)          /* os toques da secao, uma linha por vo
             if (t->voz != v)
                 continue;
             cv_rect(x, b - h, w, h, soa ? C_WHITE : t->art == ART_ABERTO ? C_HI : C_AMB);
-            if (t->art == ART_ABAFADO && t->voz != VOZ_TOM && h > 4)   /* no tom a articulacao e a altura */
+            if (t->art == ART_ABAFADO && t->voz != VOZ_TOM && h > 4 && w > 4)   /* no tom a articulacao e a altura */
                 cv_rect(x + 2, b + 2 - h, w - 4, h - 4, C_BLACK);
         }
     }
-    cv_rect(x0 + 8 * dx - 1, 0, np > 8u ? 1 : 0, 84, C_DIM);
+    cv_rect(x0 + (int32_t)(np / 2u) * dx - 1, 0, np > 8u ? 1 : 0, 84, C_DIM);   /* o meio da secao */
     cv_blit(0, 104);
 }
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
  * BatuqueBR: zabumba (maceta e bacalhau), triangulo, agogo, alfaia, caixa, gongue, agbe, surdo e pandeiro por sintese; a bateria
- * eletronica do piseiro fica em eletro.c. Sem libm (fastmath.h), so float.
+ * eletronica do piseiro fica em eletro.c, e os instrumentos do funk em funk.c. Sem libm (fastmath.h), so float.
  *
  * Nenhum toque zera um oscilador que esta soando: a energia nova soma a que havia e o ataque e alisado, entao um
  * toque sobre outro nao estala. */
@@ -8,6 +8,7 @@
 #include "ritmo.h"
 #include "perc.h"
 #include "eletro.h"
+#include "funk.h"
 
 /* o volume de cada um na mistura do maracatu: a alfaia manda */
 #define CXA_NIVEL 0.27f
@@ -160,6 +161,7 @@ void perc_silencia(void)
         for (k = 0; k < NGON; k++)
             gon[i][k].x = gon[i][k].y = 0.0f;
     eletro_silencia();
+    funk_silencia();
     mac.env = mac.amp = mac.baque = mac.lp = mac.env_q = 0.0f;
     bac.estalo = bac.env = bac.soco = bac.lo = bac.bp = bac.ant = bac.fase = bac.desce = 0.0f;
     for (i = 0; i < NTRI; i++)
@@ -181,6 +183,7 @@ void perc_inicia(void)
     pnd.cai = cai(0.04f);
     pnd.cai_c = cai(0.045f);
     eletro_inicia();
+    funk_inicia();
     for (i = 0; i < NPAN; i++) {
         modo_hz(&pan[i], PAN_HZ[i]);
         pan[i].r = cai(0.0012f);         /* largo: um chocalho de metal, nao um sino */
@@ -218,6 +221,8 @@ void perc_toca(uint32_t voz, uint32_t art, float f)
     uint32_t i;
     f *= 0.35f + 0.65f * f;              /* a dinamica do couro: os toques fracos somem mais depressa */
     if (eletro_toca(voz, art, f))        /* o tom usa a articulacao como altura: vai antes de limita-la */
+        return;
+    if (funk_toca(voz, art, f))
         return;
     if (art >= NARTS)
         art = ART_ABERTO;
@@ -435,6 +440,7 @@ void perc_render(float *l, float *r, uint32_t n)
         r[i] += s * 0.72f + t * 1.10f;
     }
     eletro_render(l, r, n, vol_alvo);
+    funk_render(l, r, n, vol_alvo);
     /* os restos inaudiveis viram zero: nada de denormais */
     bac.estalo = fm_flush(bac.estalo);
     bac.desce = fm_flush(bac.desce);

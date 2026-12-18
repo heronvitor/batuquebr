@@ -1,0 +1,90 @@
+# O funk inteiro: intro, A (a base), B (palma nos dois compassos), virada, final; depois cada instrumento nas teclas
+wait 900
+master 4096
+turn PRESET -1
+wait 50
+expect pedido 8
+expect bpm 130
+wav demo_funk.wav
+tap PLAY
+wait 800
+expect secao 0
+wait 1500
+expect secao 1
+shot funk_a.png
+wait 30000
+tap ENV
+wait 8000
+expect secao 2
+shot funk_b.png
+tap LFO
+wait 1900
+expect secao 3
+shot funk_virada.png
+wait 1900
+expect secao 2
+tap EDIT
+wait 6000
+expect tocando 0
+wavstop
+expect peak_db_max 0
+# do funk para o piseiro (outro andamento, mesmo compasso) e de volta, tocando
+tap FX
+tap PLAY
+wait 1000
+expect ritmo 8
+turn PRESET -1
+wait 2500
+expect ritmo 7
+turn PRESET 1
+wait 2500
+expect ritmo 8
+tap PLAY
+wait 600
+# o SELECT anda pelos instrumentos dele
+turn SELECT 1
+wait 30
+shot funk_select.png
+# as teclas no modo bateria: 808 longo e curto, grave, agudo, palma
+tap HOME
+wait 1700
+expect modo 1
+shot funk_bateria.png
+wav funk_teclas.wav
+peakreset
+key 0 down 110
+wait 500
+key 0 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 6 down 110
+wait 500
+key 6 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 9 down 110
+wait 500
+key 9 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 15 down 110
+wait 500
+key 15 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 21 down 110
+wait 500
+key 21 up
+wait 100
+expect peak_db_min -40
+peakreset
+key 26 down 110
+wait 500
+key 26 up
+wait 100
+expect peak_db_min -40
+wavstop

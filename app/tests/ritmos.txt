@@ -36,6 +36,12 @@ expect pedido 7
 expect bpm 82
 expect inst 9
 shot piseiro.png
+turn PRESET 1
+wait 30
+expect pedido 8
+expect bpm 130
+expect inst 14
+shot funk.png
 # da a volta
 turn PRESET 1
 wait 30
@@ -44,7 +50,7 @@ expect inst 0
 expect bpm 100
 turn PRESET -1
 wait 30
-expect pedido 7
+expect pedido 8
 turn PRESET 1
 tap FX
 tap PLAY

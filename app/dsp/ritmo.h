@@ -5,11 +5,12 @@
 
 /* vozes e articulacoes. Novas vozes (agogo, tamborim...) entram no fim: os numeros ficam salvos em padroes */
 enum { VOZ_MACETA, VOZ_BACALHAU, VOZ_TRIANGULO, VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE, VOZ_SURDO, VOZ_PANDEIRO,
-       VOZ_BUMBO, VOZ_CAIXA_ELET, VOZ_CHIMBAL, VOZ_TOM, VOZ_AGOGO, NVOZES };
+       VOZ_BUMBO, VOZ_CAIXA_ELET, VOZ_CHIMBAL, VOZ_TOM, VOZ_AGOGO, VOZ_808, VOZ_TUM, VOZ_TA, VOZ_PALMA, NVOZES };
 enum { ART_ABERTO, ART_ABAFADO, NARTS };  /* alfaia e caixa: o toque forte e o fraco; gongue e agogo: grave e agudo;
                                           * pandeiro: o couro com as platinelas, e so as platinelas;
                                           * bumbo: longo e curto; caixa eletronica: forte e fraca;
-                                          * chimbal: aberto e fechado */
+                                          * chimbal: aberto e fechado; 808: a nota longa e a curta;
+                                          * tambores do funk: aberto e curto; palma: com o resto e seca */
 #define NTONS 6                          /* no tom a articulacao e a altura: 0 o mais agudo, NTONS - 1 o mais grave */
 #define MAX_VOZES 4                      /* num mesmo ritmo: o que cabe na tela */
 
@@ -40,7 +41,7 @@ typedef struct {
     padrao_t secao[NSECOES];
 } ritmo_t;
 
-#define MAX_PASSOS 16                    /* uma secao: 2 compassos de 8 */
+#define MAX_PASSOS 32                    /* uma secao: 2 compassos de 16 */
 
 extern const ritmo_t RITMOS[];
 extern const uint32_t NRITMOS;

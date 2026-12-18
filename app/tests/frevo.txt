@@ -1,7 +1,7 @@
 # O frevo inteiro: intro, A (tradicional), B (sincopado), virada, final; depois cada instrumento nas teclas
 wait 900
 master 4096
-turn PRESET -2
+turn PRESET -3
 wait 50
 expect pedido 6
 expect bpm 150

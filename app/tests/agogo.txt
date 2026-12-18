@@ -1,0 +1,79 @@
+# O agogo nos cinco ritmos de forro: cada um tocando, as teclas e o MIDI (67 e 68)
+wait 900
+expect inst 0
+# o SELECT passa pelo agogo, entre o bacalhau e o triangulo
+turn SELECT 2
+wait 30
+expect inst 13
+turn SELECT -2
+wait 30
+expect inst 0
+# cada ritmo de forro com o agogo, A e B
+tap PLAY
+wait 100
+expect tocando 1
+wav agogo_baiao.wav
+wait 2600
+shot agogo_baiao.png
+tap ENV
+wait 2600
+shot agogo_baiao_b.png
+wavstop
+tap SEL
+turn PRESET 1
+wait 2000
+wav agogo_xote.wav
+wait 3200
+wavstop
+shot agogo_xote.png
+turn PRESET 1
+wait 2000
+wav agogo_arrasta_pe.wav
+wait 2000
+wavstop
+shot agogo_arrasta_pe.png
+turn PRESET 1
+wait 2000
+wav agogo_xaxado.wav
+wait 2400
+wavstop
+shot agogo_xaxado.png
+turn PRESET 1
+wait 2000
+wav agogo_coco.wav
+wait 2200
+wavstop
+shot agogo_coco.png
+tap PLAY
+wait 600
+turn PRESET -4
+wait 30
+expect pedido 0
+# as teclas no modo bateria: 15 a 17 a campana grave, 18 a 20 a aguda
+tap HOME
+wait 1700
+expect modo 1
+shot agogo_bateria.png
+wav agogo_teclas.wav
+peakreset
+key 15 down 110
+wait 500
+key 15 up
+wait 100
+expect peak_db_min -60
+peakreset
+key 19 down 110
+wait 500
+key 19 up
+wait 100
+expect peak_db_min -60
+# o MIDI 68 (agogo grave) e 67 (agudo) tocam o agogo no forro
+peakreset
+midi 99 44 6E
+wait 400
+expect peak_db_min -60
+peakreset
+midi 99 43 6E
+wait 400
+expect peak_db_min -60
+wavstop
