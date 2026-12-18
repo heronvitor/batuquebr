@@ -1,4 +1,4 @@
-# Os sete ritmos: escolher parado (muda o andamento) e tocando (entra no compasso, o andamento fica)
+# Os oito ritmos: escolher parado (muda o andamento) e tocando (entra no compasso, o andamento fica)
 wait 900
 turn PRESET 1
 wait 30
@@ -30,6 +30,12 @@ expect pedido 6
 expect bpm 150
 expect inst 7
 shot frevo.png
+turn PRESET 1
+wait 1700
+expect pedido 7
+expect bpm 82
+expect inst 9
+shot piseiro.png
 # da a volta
 turn PRESET 1
 wait 30
@@ -38,7 +44,7 @@ expect inst 0
 expect bpm 100
 turn PRESET -1
 wait 30
-expect pedido 6
+expect pedido 7
 turn PRESET 1
 tap FX
 tap PLAY

@@ -1,11 +1,13 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * BatuqueBR: zabumba (maceta e bacalhau), triangulo, alfaia, caixa, gongue, agbe, surdo e pandeiro por sintese. Sem libm (fastmath.h), so float.
+ * BatuqueBR: zabumba (maceta e bacalhau), triangulo, agogo, alfaia, caixa, gongue, agbe, surdo e pandeiro por sintese; a bateria
+ * eletronica do piseiro fica em eletro.c. Sem libm (fastmath.h), so float.
  *
  * Nenhum toque zera um oscilador que esta soando: a energia nova soma a que havia e o ataque e alisado, entao um
  * toque sobre outro nao estala. */
 #include "fastmath.h"
 #include "ritmo.h"
 #include "perc.h"
+#include "eletro.h"
 
 /* o volume de cada um na mistura do maracatu: a alfaia manda */
 #define CXA_NIVEL 0.27f
@@ -65,6 +67,21 @@ static const float TRI_HZ[NTRI] = {2130.0f, 3590.0f, 5240.0f, 6870.0f, 9130.0f, 
 static const float TRI_G[NTRI] = {0.34f, 0.42f, 1.0f, 0.72f, 0.5f, 0.28f};
 static const float TRI_S[NTRI] = {0.52f, 0.46f, 0.40f, 0.30f, 0.20f, 0.13f};   /* aberto: 1/e, segundos */
 static float tri_r[NARTS][NTRI];
+
+/* ----------------------------------------------------------------- agogo ---
+ * o agogo de plastico, com o clique de um metronomo: dois tons, grave e agudo, de quatro modos que calam em poucos
+ * milissegundos, e o estalo seco da vareta, ruido agudo de meio milissegundo. Baixo na mistura, abaixo do triangulo.
+ * A CONFERIR DE OUVIDO: os numeros sao de partida */
+#define NAGO 4
+#define AGO_NIVEL 0.0667f                /* pedido bem baixo, depois subido 4 dB e mais 10 dB (2026-12-18) */
+static modo_t ago[NARTS][NAGO];
+static const float AGO_HZ[NARTS][NAGO] = {{935.0f, 2065.0f, 3390.0f, 4775.0f}, {1320.0f, 2915.0f, 4775.0f, 6730.0f}};
+static const float AGO_G[NAGO] = {1.0f, 0.50f, 0.25f, 0.12f};
+static const float AGO_S[NAGO] = {0.020f, 0.011f, 0.006f, 0.004f};
+static struct {
+    uint32_t vivo;                       /* amostras ate calar */
+    float clique, cai_c, lp;
+} agg;
 
 static void modo_hz(modo_t *m, float hz)
 {
@@ -130,6 +147,11 @@ void perc_silencia(void)
     cxa.pele = cxa.esteira = cxa.lp = cxa.lp2 = cxa.ant = 0.0f;
     agb.alvo = agb.env = agb.lp = agb.lp2 = agb.oco = 0.0f;
     gon_vivo = 0;
+    agg.vivo = 0;
+    agg.clique = agg.lp = 0.0f;
+    for (i = 0; i < NARTS; i++)
+        for (k = 0; k < NAGO; k++)
+            ago[i][k].x = ago[i][k].y = 0.0f;
     sur.env = sur.amp = sur.env2 = sur.estica = 0.0f;
     pnd.alvo = pnd.env = pnd.couro = pnd.lp = 0.0f;
     for (i = 0; i < NPAN; i++)
@@ -137,6 +159,7 @@ void perc_silencia(void)
     for (i = 0; i < NARTS; i++)
         for (k = 0; k < NGON; k++)
             gon[i][k].x = gon[i][k].y = 0.0f;
+    eletro_silencia();
     mac.env = mac.amp = mac.baque = mac.lp = mac.env_q = 0.0f;
     bac.estalo = bac.env = bac.soco = bac.lo = bac.bp = bac.ant = bac.fase = bac.desce = 0.0f;
     for (i = 0; i < NTRI; i++)
@@ -157,6 +180,7 @@ void perc_inicia(void)
     sur.cai_e = cai(0.025f);
     pnd.cai = cai(0.04f);
     pnd.cai_c = cai(0.045f);
+    eletro_inicia();
     for (i = 0; i < NPAN; i++) {
         modo_hz(&pan[i], PAN_HZ[i]);
         pan[i].r = cai(0.0012f);         /* largo: um chocalho de metal, nao um sino */
@@ -166,6 +190,12 @@ void perc_inicia(void)
             modo_hz(&gon[i][k], GON_HZ[i][k]);
             gon[i][k].r = cai(GON_S[k] * (i == ART_ABERTO ? 1.0f : 0.75f));
         }
+    for (i = 0; i < NARTS; i++)
+        for (k = 0; k < NAGO; k++) {
+            modo_hz(&ago[i][k], AGO_HZ[i][k]);
+            ago[i][k].r = cai(AGO_S[k] * (i == ART_ABERTO ? 1.0f : 0.8f));   /* o agudo, menor, soa menos */
+        }
+    agg.cai_c = cai(0.0005f);
     for (i = 0; i < NVOZES; i++)
         vol[i] = vol_alvo[i] = 1.0f;
     mac.cai_q = cai(0.022f);
@@ -186,9 +216,11 @@ void perc_inicia(void)
 void perc_toca(uint32_t voz, uint32_t art, float f)
 {
     uint32_t i;
+    f *= 0.35f + 0.65f * f;              /* a dinamica do couro: os toques fracos somem mais depressa */
+    if (eletro_toca(voz, art, f))        /* o tom usa a articulacao como altura: vai antes de limita-la */
+        return;
     if (art >= NARTS)
         art = ART_ABERTO;
-    f *= 0.35f + 0.65f * f;              /* a dinamica do couro: os toques fracos somem mais depressa */
     switch (voz) {
     case VOZ_MACETA:
         maceta_toca(art, f);
@@ -230,6 +262,12 @@ void perc_toca(uint32_t voz, uint32_t art, float f)
         for (i = 0; i < NGON; i++)
             gon[art][i].x += f * GON_G[i];
         gon_vivo = (uint32_t)(2.0f * TAXA);
+        break;
+    case VOZ_AGOGO:
+        for (i = 0; i < NAGO; i++)
+            ago[art][i].x += f * AGO_G[i];
+        agg.clique = fm_maxf(f, agg.clique);
+        agg.vivo = (uint32_t)(0.2f * TAXA);
         break;
     case VOZ_AGBE:
         agb.alvo = f;
@@ -382,9 +420,21 @@ void perc_render(float *l, float *r, uint32_t n)
             }
             s += vol[VOZ_PANDEIRO] * PAN_NIVEL * (g + 0.25f * h + 0.80f * pnd.couro * fm_sin_turns(pnd.fase));
         }
+        if (agg.vivo) {
+            float g = 0.0f;
+            agg.vivo--;
+            for (k = 0; k < NAGO; k++)
+                g += modo(&ago[0][k]) + modo(&ago[1][k]);
+            agg.lp += (w - agg.lp) * 0.35f;
+            agg.clique *= agg.cai_c;
+            g = vol[VOZ_AGOGO] * AGO_NIVEL * (g + 0.8f * agg.clique * (w - agg.lp));   /* o estalo: so os agudos */
+            l[i] += g * 0.95f;                                       /* o agogo um pouco a esquerda */
+            r[i] += g * 0.65f;
+        }
         l[i] += s * 0.72f + t * 0.80f;                               /* o triangulo um pouco a direita */
         r[i] += s * 0.72f + t * 1.10f;
     }
+    eletro_render(l, r, n, vol_alvo);
     /* os restos inaudiveis viram zero: nada de denormais */
     bac.estalo = fm_flush(bac.estalo);
     bac.desce = fm_flush(bac.desce);
@@ -408,6 +458,14 @@ void perc_render(float *l, float *r, uint32_t n)
         gon[0][k].y = fm_flush(gon[0][k].y);
         gon[1][k].x = fm_flush(gon[1][k].x);
         gon[1][k].y = fm_flush(gon[1][k].y);
+    }
+    agg.clique = fm_flush(agg.clique);
+    agg.lp = fm_flush(agg.lp);
+    for (k = 0; k < NAGO; k++) {
+        ago[0][k].x = fm_flush(ago[0][k].x);
+        ago[0][k].y = fm_flush(ago[0][k].y);
+        ago[1][k].x = fm_flush(ago[1][k].x);
+        ago[1][k].y = fm_flush(ago[1][k].y);
     }
     for (k = 0; k < NTRI; k++) {
         tri[k].x = fm_flush(tri[k].x);

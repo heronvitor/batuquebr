@@ -66,7 +66,7 @@ int main(void)
             CONFERE(p->n && p->compassos >= 1 && p->compassos * RITMOS[r].passos <= MAX_PASSOS, "%s/%u tamanho", RITMOS[r].nome, s);
             for (i = 0; i < p->n; i++) {
                 const toque_t *t = &p->toques[i];
-                CONFERE(t->passo < p->compassos * RITMOS[r].passos && t->voz < NVOZES && t->art < NARTS && t->forca >= 1
+                CONFERE(t->passo < p->compassos * RITMOS[r].passos && t->voz < NVOZES && t->art < (t->voz == VOZ_TOM ? NTONS : NARTS) && t->forca >= 1
                         && t->forca <= 127 && t->desvio >= -DESVIO_ADIANTA && t->desvio <= DESVIO_ATRASA, "%s/%u toque %u", RITMOS[r].nome, s, i);
                 CONFERE(!(s == SEC_INTRO && t->passo == 0 && t->desvio < 0), "o primeiro toque nao pode adiantar");
             }

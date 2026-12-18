@@ -34,8 +34,8 @@ final. Uma seção é uma lista de toques de 5 bytes:
 | Campo | Valores |
 | --- | --- |
 | `passo` | Semicolcheia a partir do início da seção |
-| `voz` | Maceta, bacalhau, triângulo, alfaia, caixa, gonguê, agbê, surdo, pandeiro |
-| `art` | Aberto ou abafado; na alfaia, na caixa e no agbê, forte ou fraco; no gonguê, grave ou agudo; no pandeiro, couro com platinelas ou só platinelas |
+| `voz` | Maceta, bacalhau, triângulo, alfaia, caixa, gonguê, agbê, surdo, pandeiro, bumbo, caixa eletrônica, chimbal, tom, agogô |
+| `art` | Aberto ou abafado; na alfaia, na caixa e no agbê, forte ou fraco; no gonguê e no agogô, grave ou agudo; no pandeiro, couro com platinelas ou só platinelas; na caixa eletrônica, forte ou fraca; no chimbal, aberto ou fechado; no tom, a altura (0 a 5) |
 | `forca` | 1 a 127 |
 | `desvio` | Microtempo em % de um passo, −25 a +50 (33 é a tercina do xote, 50 o rufo da caixa) |
 
@@ -62,9 +62,18 @@ maiores pedem aumentar `MAX_PASSOS` e a grade da tela.
 - **Caixa:** pele curta e esteira de ruído, mais longa no acento. O rufo do maracatu é um segundo toque meio passo depois; o do
   frevo são quatro toques por semicolcheia (desvios −25, 0, 25 e 50), e a esteira não chega a calar.
 - **Gonguê:** cinco modos metálicos para o grave e cinco para o agudo, que soam juntos.
+- **Agogô:** de plástico, como o clique de um metrônomo: dois tons (935 e 1320 Hz de fundamental), quatro modos que
+  calam em poucos milissegundos e o estalo seco da vareta. Mais ou menos no nível do triângulo, um pouco à esquerda.
 - **Agbê:** chiado agudo de ataque macio, com um pouco da cabaça no toque forte.
 - **Surdo:** dois modos de pele a partir de 78 Hz, ataque de feltro; abafado, a pele presa.
 - **Pandeiro:** platinelas (ruído por três modos metálicos) e, no toque aberto, o couro curto.
+- **Piseiro (`eletro.c`):** bumbo, caixa, chimbal e tom de caixa de ritmos, sintetizados a partir de medidas de um loop
+  de pisadinha (ver o README): para cada instrumento, a média de dezenas de toques alinhados deu a altura, a envoltória e
+  o espectro, e a síntese foi ajustada até medir igual. Bumbo: seno de ~150 a ~42 Hz, cheio até 60 ms e cortado, com
+  clique de ruído. Caixa: modos em 658, 452 e 284 Hz e esteira de ruído em ~4 kHz, cortada em 90 ms. Chimbal: ruído só
+  acima de ~8 kHz; o fechado corta o aberto. Tom: seis alturas (522 a 128 Hz), escolhidas pela articulação do toque, com
+  ataque de ruído; dois soam juntos. No groove, o espectro médio fica, em média, a 3,6 dB do loop; a maior diferença
+  (+6 dB em 150–200 Hz) é a saturação leve do bumbo, deixada para ele aparecer no alto-falante pequeno.
 
 - **Sanfona:** 18 ondas montadas na partida, harmônico por harmônico, a partir de duas tabelas em `tom.c`: a força pela
   ordem do harmônico (`PALHETA`) e pela frequência (`CAIXA`). Os valores vêm de medidas de uma sanfona de teclado
@@ -83,11 +92,12 @@ maiores pedem aumentar `MAX_PASSOS` e a grade da tela.
 
 CPU: no `fm1-emu` em modo estrito, o baião B e o maracatu B, com seis notas de sanfona, não falham nem a 75 MHz. O frevo B, nas mesmas condições, pede
 51,5 milhões de instruções por segundo no áudio, menos que o maracatu B (54,1). O FM-1 roda a 240 MHz,
-então o pior caso usa menos de um terço. Falta confirmar em um aparelho.
+então o pior caso usa menos de um terço. O piseiro, com as viradas de tons, pede 41,8. O baião B com o agogô e seis notas
+de sanfona, uns 48. Falta confirmar em um aparelho.
 
 ## Próximas etapas
 
-1. **Ajuste de ouvido:** arrasta-pé e coco, que não têm partitura de referência; o frevo; timbres da sanfona e do pífano.
+1. **Ajuste de ouvido:** arrasta-pé e coco, que não têm partitura de referência; o frevo; o piseiro; timbres da sanfona e do pífano.
 2. **Teste em um FM-1 real:** som no alto-falante, resposta das teclas, CPU.
 3. **O que falta da versão 1:** pandeiro (opcional) e Bluetooth MIDI, pela pilha própria da `fm1-base` (cerca de 45 KB de
    flash, compatível com a GPL, ao contrário das bibliotecas da JieLi). Também a saída de MIDI clock.

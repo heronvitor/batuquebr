@@ -8,7 +8,7 @@
 #include "dsp/seq.h"
 
 /* --------------------------------------------------------------- ajustes --- */
-#define AJ_MAGIA 0x37425142u             /* "BQB7": outro valor carrega os padroes */
+#define AJ_MAGIA 0x41425142u             /* "BQBA": outro valor carrega os padroes */
 #define NINST (NVOZES + NSOLOS)          /* os instrumentos do SELECT: as vozes da percussao e os solos */
 #define VOL_MAX 200
 typedef struct {
@@ -109,17 +109,24 @@ static void atende(void)                 /* no render */
 
 static void midi_nota(uint32_t nota, uint32_t vel)           /* percussao General MIDI, no canal 10 */
 {
+    /* 67 e 68 sao os agogos do General MIDI: no maracatu tocam o gongue, nos outros ritmos o agogo */
     static const uint8_t MAPA[][3] = {
         {35, VOZ_MACETA, ART_ABAFADO}, {36, VOZ_MACETA, ART_ABERTO}, {37, VOZ_BACALHAU, ART_ABAFADO},
         {38, VOZ_BACALHAU, ART_ABERTO}, {80, VOZ_TRIANGULO, ART_ABAFADO}, {81, VOZ_TRIANGULO, ART_ABERTO},
         {41, VOZ_ALFAIA, ART_ABERTO}, {43, VOZ_ALFAIA, ART_ABAFADO}, {40, VOZ_CAIXA, ART_ABERTO}, {39, VOZ_CAIXA, ART_ABAFADO},
         {68, VOZ_GONGUE, ART_ABERTO}, {67, VOZ_GONGUE, ART_ABAFADO}, {70, VOZ_AGBE, ART_ABERTO}, {82, VOZ_AGBE, ART_ABAFADO},
         {87, VOZ_SURDO, ART_ABERTO}, {86, VOZ_SURDO, ART_ABAFADO}, {54, VOZ_PANDEIRO, ART_ABERTO}, {42, VOZ_PANDEIRO, ART_ABAFADO},
+        {33, VOZ_BUMBO, ART_ABERTO}, {34, VOZ_BUMBO, ART_ABAFADO}, {31, VOZ_CAIXA_ELET, ART_ABERTO}, {32, VOZ_CAIXA_ELET, ART_ABAFADO},
+        {46, VOZ_CHIMBAL, ART_ABERTO}, {44, VOZ_CHIMBAL, ART_ABAFADO},
+        {50, VOZ_TOM, 0}, {48, VOZ_TOM, 1}, {47, VOZ_TOM, 2}, {45, VOZ_TOM, 3}, {29, VOZ_TOM, 4}, {30, VOZ_TOM, 5},
     };
-    uint32_t i;
+    const ritmo_t *r = &RITMOS[aj.ritmo];
+    uint32_t i, gongue = 0;
+    for (i = 0; i < r->nvozes; i++)
+        gongue |= r->vozes[i] == VOZ_GONGUE;
     for (i = 0; i < sizeof MAPA / sizeof MAPA[0]; i++)
         if (MAPA[i][0] == nota)
-            perc_toca(MAPA[i][1], MAPA[i][2], (float)vel * (1.0f / 127.0f));
+            perc_toca(MAPA[i][1] == VOZ_GONGUE && !gongue ? VOZ_AGOGO : MAPA[i][1], MAPA[i][2], (float)vel * (1.0f / 127.0f));
 }
 
 #ifdef PLAT_HOST                         /* no simulador plat_ticks24 e o relogio do computador, nao o simulado */
@@ -323,7 +330,7 @@ static void diz(const char *nome, uint32_t v, const char *un)
 static const char *const MODO_NOME[NMODOS] = {"SOLO", "BATERIA"};
 static const char *const SOLO_NOME[NSOLOS] = {"SANFONA", "PÍFANO"};
 static const char *const INST_NOME[NINST] = {"MACETA", "BACALHAU", "TRIÂNGULO", "ALFAIA", "CAIXA", "GONGUÊ", "AGBÊ",
-                                               "SURDO", "PANDEIRO",
+                                               "SURDO", "PANDEIRO", "BUMBO", "CAIXA", "CHIMBAL", "TOM", "AGOGÔ",
                                                "SANFONA", "PÍFANO"};
 static const char *const SEC_NOME[NSECOES] = {"INTRO", "A", "B", "VIRADA", "FINAL"};
 static const uint8_t SEC_BOTAO[NSECOES] = {B_FX, B_SEL, B_ENV, B_LFO, B_EDIT};   /* os cinco da fileira de cima */
@@ -336,10 +343,13 @@ static void zona(uint32_t k, uint32_t *voz, uint32_t *art)
         uint32_t cada = k < 9u ? 9u : 18u / (r->nvozes - 1u), q = k < 9u ? k : (k - 9u) % cada;
         *voz = r->vozes[k < 9u ? 0u : 1u + (k - 9u) / cada];
         *art = q < (cada + 1u) / 2u ? ART_ABERTO : ART_ABAFADO;
+        if (*voz == VOZ_TOM)             /* uma tecla por altura, do grave ao agudo */
+            *art = NTONS - 1u - q % NTONS;
         return;
     }
-    *voz = k < 9u ? VOZ_MACETA : k < 15u ? VOZ_BACALHAU : VOZ_TRIANGULO;
-    *art = k < 5u || (k >= 9u && k < 15u) || k >= 21u ? ART_ABERTO : ART_ABAFADO;
+    /* no forro: maceta 9, bacalhau 6, agogo 6 (grave e aguda) e triangulo 6 (abafado e aberto) */
+    *voz = k < 9u ? VOZ_MACETA : k < 15u ? VOZ_BACALHAU : k < 21u ? VOZ_AGOGO : VOZ_TRIANGULO;
+    *art = k < 5u || (k >= 9u && k < 18u) || k >= 24u ? ART_ABERTO : ART_ABAFADO;
 }
 
 static void tecla(uint32_t k, int apertou, uint32_t vel)
@@ -568,7 +578,7 @@ static void desenha_solo(void)           /* o instrumento que as teclas tocam, e
 
 static void desenha_grade(void)          /* os toques da secao, uma linha por voz, e onde estamos */
 {
-    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI", "ALF", "CAI", "GON", "AGB", "SUR", "PAN"};
+    static const char *const NOME[NVOZES] = {"MAC", "BAC", "TRI", "ALF", "CAI", "GON", "AGB", "SUR", "PAN", "BUM", "CAI", "CHI", "TOM", "AGO"};
     uint32_t sec = seq_es.tocando ? seq_es.secao % NSECOES : aj.variacao, i, j;
     const ritmo_t *r = &RITMOS[seq_es.tocando ? seq_es.ritmo : aj.ritmo];
     const padrao_t *p = &r->secao[sec];
@@ -590,7 +600,7 @@ static void desenha_grade(void)          /* os toques da secao, uma linha por vo
             if (t->voz != v)
                 continue;
             cv_rect(x, b - h, w, h, soa ? C_WHITE : t->art == ART_ABERTO ? C_HI : C_AMB);
-            if (t->art == ART_ABAFADO && h > 4)
+            if (t->art == ART_ABAFADO && t->voz != VOZ_TOM && h > 4)   /* no tom a articulacao e a altura */
                 cv_rect(x + 2, b + 2 - h, w - 4, h - 4, C_BLACK);
         }
     }

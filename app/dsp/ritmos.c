@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: GPL-3.0-only
- * BatuqueBR: os ritmos. Cada linha e um toque: M maceta, B bacalhau, T triangulo; a = aberto, x = abafado.
+ * BatuqueBR: os ritmos. Cada linha e um toque: M maceta, B bacalhau, T triangulo; a = aberto, x = abafado. O agogo:
+ * Og a campana grave, Oa a aguda.
  *
  * As celulas vem das fontes citadas em cada ritmo, quando ha; as forcas, os desvios (microtempo), as viradas, as
  * introducoes e os finais sao nossos, um ponto de partida para ajustar de ouvido.
@@ -9,7 +10,8 @@
  *   Anais da ANPPOM 2025, artigo 84, que transcreve Barbosa (2023): a Nacao Estrela Brilhante do Recife
  *   Anais do III SIMPOM (2014), p. 1180: a Nacao Porto Rico
  *   Melo, N. R. (UFPB, 2019): repositorio.ufpb.br/jspui/handle/123456789/19646, que reproduz Benck Filho (2008)
- *   Osmianski, A. That Drum Blog (2020): thatdrumblog.blogspot.com/2020/05/frevo.html */
+ *   Osmianski, A. That Drum Blog (2020): thatdrumblog.blogspot.com/2020/05/frevo.html
+ *   Brum, J. Loop pisadinha com viradas - piseiro - 82 BPM: youtube.com/watch?v=FdNrrinpxGs (o piseiro, medido) */
 #include "ritmo.h"
 
 #define Ma(p, f, d) {p, VOZ_MACETA, ART_ABERTO, f, d}
@@ -30,27 +32,35 @@
 #define Sx(p, f, d) {p, VOZ_SURDO, ART_ABAFADO, f, d}
 #define Pa(p, f, d) {p, VOZ_PANDEIRO, ART_ABERTO, f, d}      /* couro e platinelas */
 #define Px(p, f, d) {p, VOZ_PANDEIRO, ART_ABAFADO, f, d}     /* so as platinelas */
+#define Og(p, f, d) {p, VOZ_AGOGO, ART_ABERTO, f, d}         /* agogo: a campana grave */
+#define Oa(p, f, d) {p, VOZ_AGOGO, ART_ABAFADO, f, d}        /* e a aguda */
+/* O agogo do forro e todo nosso, A CONFERIR DE OUVIDO: nenhuma das fontes traz partitura dele. Em cada ritmo ele segue
+ * a celula da zabumba (a grave onde a maceta prende, a aguda onde ela solta ou onde o bacalhau responde), com o mesmo
+ * microtempo, e na variacao B ganha toques fracos no meio. */
 #define PADRAO(t, c) {t, sizeof(t) / sizeof(t[0]), c}
 
 /* ---------------------------------------------------------------- baiao, 2/4
  * passo:      0 1 2 3 4 5 6 7
  * triangulo:  x x a x x x a x     o aberto no contratempo
  * maceta:     x . . a . . . .     a segunda, solta, e a que "puxa"
- * bacalhau:   . . . . . . x .     fecha o 3 + 3 + 2 */
+ * bacalhau:   . . . . . . x .     fecha o 3 + 3 + 2
+ * agogo:      G . . A . . A .     o 3 + 3 + 2 de novo; no segundo compasso G . A A . . A . */
 #define TRI_TEMPO(p) Tx((p), 82, 0), Tx((p) + 1, 50, 4), Ta((p) + 2, 112, -3), Tx((p) + 3, 58, -6)
 #define TRI_COMPASSO(p) TRI_TEMPO(p), TRI_TEMPO((p) + 4)
+#define AGO_BAIAO Og(0, 96, 0), Oa(3, 86, -4), Oa(6, 92, -2), Og(8, 94, 0), Oa(10, 66, 0), Oa(11, 86, -4), Oa(14, 94, -2)
 
 static const toque_t BAIAO_INTRO[] = {
     TRI_COMPASSO(0), TRI_COMPASSO(8),
     Ba(12, 70, 0), Ba(14, 92, -2), Ma(15, 88, -4),
+    Og(8, 70, 0), Oa(11, 74, -4), Oa(14, 84, -2),
 };
 static const toque_t BAIAO_A[] = {
-    TRI_COMPASSO(0), TRI_COMPASSO(8),
+    TRI_COMPASSO(0), TRI_COMPASSO(8), AGO_BAIAO,
     Mx(0, 98, 0), Ma(3, 120, -4), Ba(6, 100, -2),
     Mx(8, 98, 0), Bx(10, 38, 0), Ma(11, 120, -4), Ba(14, 102, -2), Bx(15, 42, 4),
 };
 static const toque_t BAIAO_B[] = {
-    TRI_COMPASSO(0), TRI_COMPASSO(8),
+    TRI_COMPASSO(0), TRI_COMPASSO(8), AGO_BAIAO, Oa(4, 58, 2), Oa(7, 60, -4), Oa(13, 58, 4),
     Mx(0, 102, 0), Bx(2, 52, 0), Ma(3, 124, -4), Bx(4, 60, 2), Ba(6, 110, -2), Ma(7, 80, -4),
     Mx(8, 102, 0), Ba(10, 88, -2), Ma(11, 124, -4), Bx(13, 58, 4), Ba(14, 112, -2), Bx(15, 56, 4),
 };
@@ -58,18 +68,23 @@ static const toque_t BAIAO_VIRADA[] = {
     TRI_TEMPO(0), Ta(4, 88, 0), Ta(5, 94, 2), Ta(6, 106, -2), Ta(7, 116, -4),
     Mx(0, 104, 0), Bx(1, 60, 4), Ba(2, 84, -2), Ma(3, 122, -4),
     Ba(4, 92, 0), Ba(5, 98, 2), Ma(6, 108, -2), Ba(6, 112, -2), Ma(7, 118, -4),
+    Og(0, 96, 0), Oa(3, 86, -4), Oa(4, 80, 0), Oa(5, 86, 2), Og(6, 100, -2), Og(7, 106, -4),
 };
 static const toque_t BAIAO_FINAL[] = {
     TRI_COMPASSO(0), Ta(8, 122, 0),
     Mx(0, 100, 0), Ba(2, 84, -2), Ma(3, 122, -4), Ba(4, 92, 0), Ba(6, 110, -2), Ma(7, 108, -4),
     Ma(8, 127, 0), Ba(8, 116, 0),
+    Og(0, 96, 0), Oa(3, 86, -4), Oa(6, 92, -2), Og(8, 112, 0),
 };
 
 /* ----------------------------------------------------------------- xote, 2/4
  * Zabumba: Brisolla (USP, 2022), fig. 10; 70 a 80 BPM; as semicolcheias pares tercinadas (o desvio 33).
  * passo:      0 1 2 3 4 5 6 7
  * maceta:     x . . a a . a .     a habanera
- * bacalhau:   . . x . . . x .     os contratempos */
+ * bacalhau:   . . x . . . x .     os contratempos
+ * agogo:      G . . . A . . .     um toque por tempo, na metade da frequencia dos outros: G . . . A . . . no
+ *                                  primeiro compasso e de novo no segundo, as mesmas forcas
+ * agogo B:    . A . A . G G .     "ta-ta --- tu-tu"; o segundo tu com o bacalhau, o segundo ta no passo depois dele */
 #define S 33
 #define TRI_XOTE(p) Tx((p), 78, 0), Tx((p) + 1, 46, S), Ta((p) + 2, 110, 0), Tx((p) + 3, 56, S), \
                     Tx((p) + 4, 80, 0), Tx((p) + 5, 46, S), Ta((p) + 6, 114, 0), Tx((p) + 7, 56, S)
@@ -78,17 +93,22 @@ static const toque_t BAIAO_FINAL[] = {
                      Tx((p) + 4, 80, 0), Ta((p) + 5, 58, S), Ta((p) + 6, 116, 0), Tx((p) + 7, 60, S)
 #define ZAB_XOTE(p) Mx((p), 100, 0), Ba((p) + 2, 92, 0), Ma((p) + 3, 88, S), Ma((p) + 4, 118, 0), \
                     Ma((p) + 6, 98, 0), Ba((p) + 6, 102, 0)
+#define AGO_XOTE Og(0, 92, 0), Oa(4, 82, 0), Og(8, 90, 0), Oa(12, 88, 0)   /* os dois compassos */
+/* na B, "ta-ta --- tu-tu": duas agudas, pausa, duas graves; a segunda de cada par junto com o bacalhau aberto */
+/* o segundo ta vai para o passo seguinte ao do bacalhau, a pedido, com o balanco do xote como os outros desse passo */
+#define AGO_XOTE_B(p) Oa((p) + 1, 70, S), Oa((p) + 3, 86, S), Og((p) + 5, 72, S), Og((p) + 6, 92, 0)
 
 static const toque_t XOTE_INTRO[] = {
     TRI_XOTE(0), TRI_XOTE(8),
     Ba(10, 66, 0), Ba(14, 92, 0), Ma(15, 84, S),
+    Og(8, 72, 0), Oa(12, 82, 0),
 };
 static const toque_t XOTE_A[] = {
-    TRI_XOTE(0), TRI_XOTE(8),
+    TRI_XOTE(0), TRI_XOTE(8), AGO_XOTE,
     ZAB_XOTE(0), ZAB_XOTE(8), Bx(15, 42, S),
 };
 static const toque_t XOTE_B[] = {
-    TRI_XOTE2(0), TRI_XOTE2(8),
+    TRI_XOTE2(0), TRI_XOTE2(8), AGO_XOTE_B(0), AGO_XOTE_B(8),
     ZAB_XOTE(0), Bx(1, 42, S), Bx(5, 50, S),
     ZAB_XOTE(8), Bx(13, 54, S), Ma(15, 84, S),
 };
@@ -96,11 +116,13 @@ static const toque_t XOTE_VIRADA[] = {
     TRI_XOTE2(0),
     Mx(0, 102, 0), Ba(2, 92, 0), Ma(3, 96, S), Ma(4, 112, 0), Ba(4, 88, 0), Ba(5, 84, S), Ba(6, 106, 0),
     Ma(7, 110, S), Ba(7, 112, S),
+    Og(0, 92, 0), Oa(4, 84, 0), Og(6, 100, 0),
 };
 static const toque_t XOTE_FINAL[] = {
     TRI_XOTE(0), Ta(8, 120, 0),
     Mx(0, 100, 0), Ba(2, 92, 0), Ma(3, 96, S), Ma(4, 116, 0), Ba(6, 106, 0), Ma(7, 104, S),
     Ma(8, 127, 0), Ba(8, 114, 0),
+    Og(0, 92, 0), Oa(4, 82, 0), Og(8, 110, 0),
 };
 
 /* ----------------------------------------------------------- arrasta-pe, 2/4
@@ -108,21 +130,24 @@ static const toque_t XOTE_FINAL[] = {
  * maceta marca os dois tempos (o segundo solto) e o bacalhau responde nos contratempos.
  * passo:      0 1 2 3 4 5 6 7
  * maceta:     x . . . a . . .
- * bacalhau:   . . x . . . x . */
+ * bacalhau:   . . x . . . x .
+ * agogo:      G . A . G . A A     o "tum-ti" da marchinha; o ultimo agudo puxa o compasso seguinte */
 #define TRI_MARCHA(p) Tx((p), 84, 0), Tx((p) + 1, 42, 3), Ta((p) + 2, 108, 0), Tx((p) + 3, 48, -2), \
                       Tx((p) + 4, 86, 0), Tx((p) + 5, 42, 3), Ta((p) + 6, 112, 0), Tx((p) + 7, 48, -2)
 #define ZAB_MARCHA(p) Mx((p), 104, 0), Ba((p) + 2, 90, 0), Ma((p) + 4, 120, 0), Ba((p) + 6, 100, 0)
+#define AGO_MARCHA(p) Og((p), 94, 0), Oa((p) + 2, 84, 0), Og((p) + 4, 92, 0), Oa((p) + 6, 88, 0), Oa((p) + 7, 62, 0)
 
 static const toque_t ARRASTA_INTRO[] = {
     TRI_MARCHA(0), TRI_MARCHA(8),
     Ba(8, 70, 0), Ba(10, 78, 0), Ba(12, 88, 0), Ba(13, 70, 0), Ba(14, 100, 0), Ma(15, 88, 0),
+    Og(12, 74, 0), Oa(14, 84, 0), Oa(15, 66, 0),
 };
 static const toque_t ARRASTA_A[] = {
-    TRI_MARCHA(0), TRI_MARCHA(8),
+    TRI_MARCHA(0), TRI_MARCHA(8), AGO_MARCHA(0), AGO_MARCHA(8),
     ZAB_MARCHA(0), ZAB_MARCHA(8), Bx(15, 46, 0),
 };
 static const toque_t ARRASTA_B[] = {
-    TRI_MARCHA(0), TRI_MARCHA(8),
+    TRI_MARCHA(0), TRI_MARCHA(8), AGO_MARCHA(0), AGO_MARCHA(8), Oa(3, 58, 0), Oa(11, 58, 0),
     ZAB_MARCHA(0), Bx(3, 52, 0), Ma(7, 78, 0),
     ZAB_MARCHA(8), Bx(11, 52, 0), Bx(13, 46, 0), Ba(15, 72, 0), Ma(15, 80, 0),
 };
@@ -130,11 +155,13 @@ static const toque_t ARRASTA_VIRADA[] = {
     TRI_MARCHA(0),
     Mx(0, 106, 0), Ba(0, 84, 0), Ba(2, 90, 0), Ba(3, 72, 0), Ma(4, 118, 0), Ba(4, 96, 0), Ba(5, 80, 0), Ba(6, 106, 0),
     Ba(7, 114, 0), Ma(7, 108, 0),
+    Og(0, 94, 0), Oa(2, 84, 0), Oa(3, 74, 0), Og(4, 92, 0), Oa(5, 82, 0), Og(6, 100, 0), Og(7, 106, 0),
 };
 static const toque_t ARRASTA_FINAL[] = {
     TRI_MARCHA(0), Ta(8, 122, 0),
     Mx(0, 104, 0), Ba(2, 92, 0), Ma(4, 120, 0), Ba(4, 96, 0), Ba(6, 110, 0), Ma(6, 110, 0),
     Ma(8, 127, 0), Ba(8, 118, 0),
+    Og(0, 94, 0), Oa(2, 84, 0), Og(4, 92, 0), Oa(6, 92, 0), Og(8, 112, 0),
 };
 
 /* --------------------------------------------------------------- xaxado, 2/4
@@ -143,22 +170,25 @@ static const toque_t ARRASTA_FINAL[] = {
  * passo:      0 1 2 3 4 5 6 7
  * maceta:     x . . x . . a .     3 + 3 + 2
  * bacalhau A: . x . . x . . .
- * bacalhau B: . . x . . x . .     a outra forma comum (podcast Massa, episodio 11) */
+ * bacalhau B: . . x . . x . .     a outra forma comum (podcast Massa, episodio 11)
+ * agogo:      G . . G . . A .     o "tum tum TUM": a aguda no toque solto */
 #define TRI_RETO(p) Tx((p), 84, 0), Tx((p) + 1, 52, 0), Ta((p) + 2, 108, 0), Tx((p) + 3, 60, 0), \
                     Tx((p) + 4, 84, 0), Tx((p) + 5, 52, 0), Ta((p) + 6, 116, 0), Tx((p) + 7, 60, 0)
 #define MAC_XAXADO(p) Mx((p), 104, 0), Mx((p) + 3, 100, 0), Ma((p) + 6, 124, 0)
+#define AGO_XAXADO(p) Og((p), 92, 0), Og((p) + 3, 86, 0), Oa((p) + 6, 96, 0)
 
 static const toque_t XAXADO_INTRO[] = {
     TRI_RETO(0), TRI_RETO(8),
     Ba(9, 76, 0), Ba(12, 88, 0), Ma(14, 112, 0),
+    Og(8, 70, 0), Og(11, 74, 0), Oa(14, 88, 0),
 };
 static const toque_t XAXADO_A[] = {
-    TRI_RETO(0), TRI_RETO(8),
+    TRI_RETO(0), TRI_RETO(8), AGO_XAXADO(0), AGO_XAXADO(8),
     MAC_XAXADO(0), Ba(1, 84, 0), Ba(4, 94, 0),
     MAC_XAXADO(8), Ba(9, 84, 0), Ba(12, 94, 0), Bx(15, 44, 0),
 };
 static const toque_t XAXADO_B[] = {
-    TRI_RETO(0), TRI_RETO(8),
+    TRI_RETO(0), TRI_RETO(8), AGO_XAXADO(0), AGO_XAXADO(8), Oa(2, 60, 0), Oa(5, 62, 0), Oa(10, 60, 0), Oa(13, 64, 0),
     MAC_XAXADO(0), Ba(2, 94, 0), Ba(5, 102, 0), Bx(7, 50, 0),
     MAC_XAXADO(8), Bx(9, 48, 0), Ba(10, 94, 0), Bx(12, 52, 0), Ba(13, 104, 0), Bx(15, 54, 0),
 };
@@ -166,11 +196,13 @@ static const toque_t XAXADO_VIRADA[] = {
     TRI_RETO(0),
     Mx(0, 106, 0), Ba(1, 84, 0), Ba(2, 90, 0), Mx(3, 104, 0), Ba(4, 96, 0), Ba(5, 102, 0), Ma(6, 122, 0), Ba(6, 106, 0),
     Ba(7, 112, 0),
+    Og(0, 94, 0), Oa(2, 76, 0), Og(3, 90, 0), Oa(5, 82, 0), Oa(6, 100, 0), Og(7, 104, 0),
 };
 static const toque_t XAXADO_FINAL[] = {
     TRI_RETO(0), Ta(8, 120, 0),
     MAC_XAXADO(0), Ba(1, 84, 0), Ba(4, 98, 0), Ba(6, 108, 0),
     Ma(8, 127, 0), Ba(8, 116, 0),
+    AGO_XAXADO(0), Og(8, 112, 0),
 };
 
 /* ----------------------------------------------------------------- coco, 2/4
@@ -178,20 +210,23 @@ static const toque_t XAXADO_FINAL[] = {
  * 3 + 3 + 2 com as duas ultimas soltas, e o bacalhau preenche no lugar do ganza.
  * passo:      0 1 2 3 4 5 6 7
  * maceta:     x . . a . . a .
- * bacalhau:   . . x . a . . x */
+ * bacalhau:   . . x . a . . x
+ * agogo:      G . A A . . G A     as duas aguda e grave em volta do 3 + 3 + 2 */
 #define MAC_COCO(p) Mx((p), 106, 0), Ma((p) + 3, 112, -3), Ma((p) + 6, 120, -2)
+#define AGO_COCO(p) Og((p), 94, 0), Oa((p) + 2, 72, 0), Oa((p) + 3, 88, -3), Og((p) + 6, 96, -2), Oa((p) + 7, 66, 3)
 
 static const toque_t COCO_INTRO[] = {
     TRI_COMPASSO(0), TRI_COMPASSO(8),
     Ba(8, 80, 0), Ba(11, 88, -3), Ba(14, 98, -2), Ma(14, 108, -2),
+    Og(8, 72, 0), Oa(11, 80, -3), Og(14, 88, -2),
 };
 static const toque_t COCO_A[] = {
-    TRI_COMPASSO(0), TRI_COMPASSO(8),
+    TRI_COMPASSO(0), TRI_COMPASSO(8), AGO_COCO(0), AGO_COCO(8),
     MAC_COCO(0), Bx(2, 50, 0), Ba(4, 92, 0), Bx(7, 56, 3),
     MAC_COCO(8), Bx(10, 50, 0), Ba(12, 94, 0), Bx(13, 44, 3), Bx(15, 56, 3),
 };
 static const toque_t COCO_B[] = {
-    TRI_COMPASSO(0), TRI_COMPASSO(8),
+    TRI_COMPASSO(0), TRI_COMPASSO(8), AGO_COCO(0), AGO_COCO(8), Oa(4, 62, 0), Oa(5, 58, 3), Oa(12, 64, 0), Oa(13, 58, 3),
     MAC_COCO(0), Bx(1, 46, 3), Bx(2, 60, 0), Ba(4, 98, 0), Bx(5, 52, 3), Ba(7, 80, 2),
     MAC_COCO(8), Bx(9, 46, 3), Ba(10, 84, 0), Ba(12, 98, 0), Bx(13, 56, 3), Ba(15, 84, 2),
 };
@@ -199,11 +234,13 @@ static const toque_t COCO_VIRADA[] = {
     TRI_COMPASSO(0),
     Mx(0, 106, 0), Ba(0, 90, 0), Bx(1, 60, 3), Bx(2, 70, 0), Ma(3, 116, -3), Ba(3, 98, -3), Bx(4, 70, 0), Ba(5, 88, 2),
     Ma(6, 122, -2), Ba(6, 108, -2), Ba(7, 112, 0),
+    Og(0, 94, 0), Oa(2, 76, 0), Oa(3, 88, -3), Oa(4, 80, 0), Oa(5, 84, 2), Og(6, 100, -2), Og(7, 106, 0),
 };
 static const toque_t COCO_FINAL[] = {
     TRI_COMPASSO(0), Ta(8, 122, 0),
     MAC_COCO(0), Ba(0, 90, 0), Ba(3, 98, -3), Ba(6, 110, -2),
     Ma(8, 127, 0), Ba(8, 118, 0),
+    Og(0, 94, 0), Oa(2, 72, 0), Oa(3, 88, -3), Og(6, 96, -2), Og(8, 112, 0),
 };
 
 /* ------------------------------------------------- maracatu de baque virado, 4/4
@@ -297,7 +334,52 @@ static const toque_t FREVO_FINAL[] = {
     Sa(4, 116, 0), Sa(6, 112, 0), Sa(8, 127, 0),
 };
 
-#define FORRO 3, {VOZ_MACETA, VOZ_BACALHAU, VOZ_TRIANGULO}
+/* -------------------------------------------------------------- piseiro, 4/4
+ * Transcrito de um loop de pisadinha: Juliano Brum, "Loop pisadinha com viradas - piseiro - 82 BPM",
+ * youtube.com/watch?v=FdNrrinpxGs. O andamento (82,0 BPM), a grade e cada toque sairam da medida do audio: o loop e
+ * feito de amostras que se repetem iguais, entao a media de dezenas de compassos separa bumbo (abaixo de 150 Hz), caixa
+ * (corpo em 658 Hz), chimbal (acima de 8 kHz) e os tons (pela altura). Tudo reto, sem microtempo: e maquina. As forcas
+ * seguem os niveis medidos; os timbres estao em eletro.c.
+ * passo:      0 1 2 3 4 5 6 7 8 9 a b c d e f
+ * bumbo:      K . . . K . K . K . . . K . K .     os quatro tempos e o "e" do 2 e do 4, todos iguais
+ * caixa:      C C . C . . C . C . . C . . C .
+ * chimbal:    . x o . . x o . . x o . . x o .     x fechado, o aberto: soa ate o proximo fechado
+ * As viradas do loop sao tons que descem de semicolcheia em semicolcheia (T0 522 Hz ... T4 148 Hz), e um breque:
+ * bumbo, caixa, caixa e dois tons graves. O loop nao tem uma segunda levada: a variacao B e a mesma com o chimbal
+ * sempre fechado, proposta nossa. */
+#define Ka(p, f) {p, VOZ_BUMBO, ART_ABERTO, f, 0}
+#define Ea(p, f) {p, VOZ_CAIXA_ELET, ART_ABERTO, f, 0}
+#define Ha(p, f) {p, VOZ_CHIMBAL, ART_ABERTO, f, 0}
+#define Hx(p, f) {p, VOZ_CHIMBAL, ART_ABAFADO, f, 0}
+#define T(p, a, f) {p, VOZ_TOM, a, f, 0}             /* a: a altura, 0 o mais agudo */
+#define BUMBO_PIS(p) Ka((p), 127), Ka((p) + 4, 127), Ka((p) + 6, 127)
+#define CAIXA_PIS Ea(0, 127), Ea(1, 127), Ea(3, 127), Ea(6, 127), Ea(8, 127), Ea(11, 127), Ea(14, 127)
+#define CHI_PIS(p) Hx((p) + 1, 127), Ha((p) + 2, 127)
+#define CHI_FECHADO(p) Hx((p) + 1, 127), Hx((p) + 2, 120)
+/* a virada: oito semicolcheias de tons, do agudo ao grave; o bumbo no primeiro e no quinto */
+#define TONS(p, k) T((p), 0, 74), T((p) + 1, 0, 74), T((p) + 2, 1, 95), T((p) + 3, 1, 95), T((p) + 4, 2, 127), \
+                   T((p) + 5, 2, 127), T((p) + 6, 3, 115), T((p) + 7, 4, 90), Ka((p), 127), Ka((p) + 4, k)
+/* o breque: bumbo, caixa no quarto e no quinto passo, e dois tons graves */
+#define BREQUE(p) Ka((p), 127), Ea((p) + 3, 127), Ea((p) + 4, 127), T((p) + 6, 4, 93), T((p) + 7, 5, 38)
+
+static const toque_t PISEIRO_INTRO[] = {             /* o primeiro compasso do loop */
+    TONS(0, 90), BREQUE(8),
+};
+static const toque_t PISEIRO_A[] = {
+    BUMBO_PIS(0), BUMBO_PIS(8), CAIXA_PIS, CHI_PIS(0), CHI_PIS(4), CHI_PIS(8), CHI_PIS(12),
+};
+static const toque_t PISEIRO_B[] = {
+    BUMBO_PIS(0), BUMBO_PIS(8), CAIXA_PIS, CHI_FECHADO(0), CHI_FECHADO(4), CHI_FECHADO(8), CHI_FECHADO(12),
+};
+static const toque_t PISEIRO_VIRADA[] = {           /* a virada mais comum do loop: sem a caixa no 1, e os tons */
+    BUMBO_PIS(0), Ea(1, 127), Ea(3, 127), Ea(6, 127), CHI_PIS(0), CHI_PIS(4),
+    TONS(8, 127),
+};
+static const toque_t PISEIRO_FINAL[] = {            /* o ultimo compasso do loop: o breque e um bumbo */
+    BREQUE(0), Ka(8, 127), Ea(8, 45),
+};
+
+#define FORRO 4, {VOZ_MACETA, VOZ_BACALHAU, VOZ_AGOGO, VOZ_TRIANGULO}
 #define SECOES4(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 1), [SEC_A] = PADRAO(R##_A, 1), [SEC_B] = PADRAO(R##_B, 1), \
                     [SEC_VIRADA] = PADRAO(R##_VIRADA, 1), [SEC_FINAL] = PADRAO(R##_FINAL, 1)}
 #define SECOES(R) {[SEC_INTRO] = PADRAO(R##_INTRO, 2), [SEC_A] = PADRAO(R##_A, 2), [SEC_B] = PADRAO(R##_B, 2), \
@@ -312,5 +394,6 @@ const ritmo_t RITMOS[] = {
     {"COCO", 110, 8, FORRO, SECOES(COCO)},
     {"MARACATU", 98, 16, 4, {VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE}, SECOES4(MARACATU)},
     {"FREVO", 150, 8, 3, {VOZ_SURDO, VOZ_CAIXA, VOZ_PANDEIRO}, SECOES(FREVO)},
+    {"PISEIRO", 82, 16, 4, {VOZ_BUMBO, VOZ_TOM, VOZ_CAIXA_ELET, VOZ_CHIMBAL}, SECOES4(PISEIRO)},
 };
 const uint32_t NRITMOS = sizeof(RITMOS) / sizeof(RITMOS[0]);

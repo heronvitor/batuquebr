@@ -5,9 +5,12 @@
 
 /* vozes e articulacoes. Novas vozes (agogo, tamborim...) entram no fim: os numeros ficam salvos em padroes */
 enum { VOZ_MACETA, VOZ_BACALHAU, VOZ_TRIANGULO, VOZ_ALFAIA, VOZ_CAIXA, VOZ_GONGUE, VOZ_AGBE, VOZ_SURDO, VOZ_PANDEIRO,
-       NVOZES };
-enum { ART_ABERTO, ART_ABAFADO, NARTS };  /* alfaia e caixa: o toque forte e o fraco; gongue: grave e agudo;
-                                          * pandeiro: o couro com as platinelas, e so as platinelas */
+       VOZ_BUMBO, VOZ_CAIXA_ELET, VOZ_CHIMBAL, VOZ_TOM, VOZ_AGOGO, NVOZES };
+enum { ART_ABERTO, ART_ABAFADO, NARTS };  /* alfaia e caixa: o toque forte e o fraco; gongue e agogo: grave e agudo;
+                                          * pandeiro: o couro com as platinelas, e so as platinelas;
+                                          * bumbo: longo e curto; caixa eletronica: forte e fraca;
+                                          * chimbal: aberto e fechado */
+#define NTONS 6                          /* no tom a articulacao e a altura: 0 o mais agudo, NTONS - 1 o mais grave */
 #define MAX_VOZES 4                      /* num mesmo ritmo: o que cabe na tela */
 
 typedef struct {
